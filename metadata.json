@@ -1,0 +1,6 @@
+{
+  "name": "JOG – John O' Groats",
+  "description": "Men's clothing brand showcase for JOG – John O' Groats featuring Casual Shirts, Cotton Trousers, Denim, and physical retail stores in Tamil Nadu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

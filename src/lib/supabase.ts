@@ -1,0 +1,606 @@
+import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import type {
+  Collection,
+  CustomerAccountStatus,
+  CustomerRecord,
+  EnquiryInternalNote,
+  EnquiryItem,
+  EnquiryStatus,
+  EnquiryType,
+  Product,
+  VisitorEnquiry,
+} from '../types/brand';
+
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
+const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
+export const SUPABASE_BUCKET =
+  ((import.meta.env.VITE_SUPABASE_STORAGE_BUCKET as string | undefined)?.trim() || 'catalog');
+
+function normalizeSupabaseUrl(value: string): string {
+  if (!value) return '';
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    // Supabase hosted project URLs never use a subpath; strip accidental /rest/v1, /auth/v1, etc.
+    if (parsed.hostname.endsWith('.supabase.co') || parsed.hostname.endsWith('.supabase.in')) {
+      return parsed.origin;
+    }
+    const cleanedPath = parsed.pathname
+      .replace(/\/(rest|auth|storage|functions|graphql)\/v\d+\/?$/i, '')
+      .replace(/\/+$/, '');
+    return `${parsed.origin}${cleanedPath}`;
+  } catch {
+    return '';
+  }
+}
+
+const supabaseUrl = normalizeSupabaseUrl(rawUrl);
+
+export const isSupabaseConfigured = Boolean(supabaseUrl) && rawAnonKey.length > 20;
+
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(supabaseUrl, rawAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null;
+
+/**
+ * Normalizes legacy status labels into the JOGFASHION workflow:
+ * New -> Contacted -> Completed
+ */
+export function normalizeEnquiryStatus(status?: string): EnquiryStatus {
+  const s = (status ?? '').trim().toLowerCase();
+  if (s === 'contacted' || s === 'in review') return 'Contacted';
+  if (s === 'completed' || s === 'responded' || s === 'archived') return 'Completed';
+  return 'New';
+}
+
+/**
+ * Strict fail-closed admin role verification.
+ * Uses server-managed app_metadata (never client-editable user_metadata).
+ * Optionally checks public.admin_users if present in the Supabase project.
+ */
+export async function checkIsAdminUser(user: User | null): Promise<boolean> {
+  if (!user) return false;
+  const appMetaRole = (user.app_metadata as Record<string, unknown> | undefined)?.role;
+  const appMetaRoles = (user.app_metadata as Record<string, unknown> | undefined)?.roles;
+
+  if (appMetaRole === 'admin' || appMetaRole === 'super_admin') {
+    return true;
+  }
+  if (Array.isArray(appMetaRoles) && appMetaRoles.includes('admin')) {
+    return true;
+  }
+
+  if (supabase) {
+    try {
+      const { data: isRpcAdmin, error: rpcErr } = await supabase.rpc('is_jog_admin');
+      if (!rpcErr && isRpcAdmin === true) {
+        return true;
+      }
+    } catch {
+      // RPC may not exist yet — fall back to direct table lookup below
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!error && data) return true;
+    } catch {
+      // Table may not exist yet or lack GRANT/policy — stay fail-closed
+    }
+  }
+
+  return false;
+}
+
+export async function uploadCatalogImage(
+  file: File | Blob,
+  folder: 'products' | 'collections',
+  filenameHint?: string
+): Promise<string> {
+  if (!supabase) {
+    throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+  }
+  const safeName = (filenameHint ?? 'image.jpg')
+    .toLowerCase()
+    .replace(/[^a-z0-9.\-_]/g, '-')
+    .replace(/-+/g, '-');
+  const ext = safeName.includes('.') ? '' : '.jpg';
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}${ext}`;
+
+  const { error } = await supabase.storage.from(SUPABASE_BUCKET).upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type || 'image/jpeg',
+  });
+
+  if (error) {
+    throw new Error(`Storage upload failed: ${error.message}`);
+  }
+
+  const { data } = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+function mapCollectionRow(row: Record<string, unknown>): Collection {
+  const displayOrder =
+    typeof row.display_order === 'number'
+      ? row.display_order
+      : typeof row.sort_order === 'number'
+        ? row.sort_order
+        : 0;
+  const visible =
+    typeof row.visibility_status === 'string'
+      ? row.visibility_status === 'active' || row.visibility_status === 'published'
+      : typeof row.visible === 'boolean'
+        ? row.visible
+        : true;
+  const coverImage =
+    typeof row.cover_image === 'string'
+      ? row.cover_image
+      : typeof row.image_url === 'string'
+        ? row.image_url
+        : undefined;
+
+  return {
+    id: String(row.id),
+    slug: String(row.slug ?? row.id),
+    name: String(row.name ?? row.title ?? 'Collection'),
+    headline: String(row.headline ?? row.name ?? ''),
+    shortDescription: String(row.short_description ?? row.description ?? ''),
+    editorialStory: String(row.editorial_story ?? row.description ?? ''),
+    coverImage: coverImage || undefined,
+    galleryImages: Array.isArray(row.gallery_images)
+      ? row.gallery_images.filter((u): u is string => typeof u === 'string')
+      : coverImage
+        ? [coverImage]
+        : [],
+    visible,
+    featured: Boolean(row.featured ?? true),
+    sortOrder: displayOrder,
+    displayOrder,
+  };
+}
+
+export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
+  collections: Collection[];
+  products: Product[];
+}> {
+  if (!supabase) {
+    throw new Error('Supabase client is not configured.');
+  }
+
+  const { data: colRows, error: colErr } = await supabase
+    .from('collections')
+    .select('*')
+    .order('display_order', { ascending: true });
+
+  if (colErr) {
+    throw new Error(`Could not load collections: ${colErr.message}`);
+  }
+
+  const collections = (colRows ?? [])
+    .map((r) => mapCollectionRow(r as Record<string, unknown>))
+    .filter((c) => includeHidden || c.visible);
+
+  const { data: prodRows, error: prodErr } = await supabase
+    .from('products')
+    .select('*, product_images(id, image_url, url, display_order)')
+    .order('display_order', { ascending: true });
+
+  let rawProducts: Record<string, unknown>[] = [];
+  if (prodErr) {
+    // Retry without product_images join in case the project stores images[] directly on products
+    const fallback = await supabase.from('products').select('*');
+    if (fallback.error) {
+      throw new Error(`Could not load products: ${fallback.error.message}`);
+    }
+    rawProducts = (fallback.data ?? []) as Record<string, unknown>[];
+  } else {
+    rawProducts = (prodRows ?? []) as Record<string, unknown>[];
+  }
+
+  const collectionMap = new Map(collections.map((c) => [c.id, c.name]));
+
+  const products: Product[] = rawProducts
+    .map((row) => {
+      const visibilityRaw = String(row.visibility_status ?? '').toLowerCase();
+      const isPublished = visibilityRaw
+        ? visibilityRaw === 'active' || visibilityRaw === 'published'
+        : Boolean(row.published ?? true);
+
+      const nestedImgs = Array.isArray(row.product_images)
+        ? [...(row.product_images as Record<string, unknown>[])]
+            .sort((a, b) => Number(a.display_order ?? 0) - Number(b.display_order ?? 0))
+            .map((img) => String(img.image_url ?? img.url ?? ''))
+            .filter(Boolean)
+        : [];
+      const directImgs = Array.isArray(row.images)
+        ? row.images.filter((u): u is string => typeof u === 'string' && u.length > 0)
+        : [];
+
+      const collectionId = typeof row.collection_id === 'string' ? row.collection_id : undefined;
+      const collectionIds = Array.isArray(row.collection_ids)
+        ? row.collection_ids.filter((id): id is string => typeof id === 'string')
+        : collectionId
+          ? [collectionId]
+          : [];
+
+      const displayOrder =
+        typeof row.display_order === 'number' ? row.display_order : undefined;
+
+      const resolvedCategory =
+        typeof row.category === 'string' && row.category
+          ? row.category
+          : collectionIds[0]
+            ? (collectionMap.get(collectionIds[0]) ?? 'Casual Shirts')
+            : 'Casual Shirts';
+
+      return {
+        id: String(row.id),
+        slug: String(row.slug ?? row.id),
+        name: String(row.name ?? row.title ?? 'Untitled Style'),
+        sku: typeof row.sku === 'string' && row.sku ? row.sku : undefined,
+        category: resolvedCategory,
+        collectionIds,
+        description: typeof row.description === 'string' ? row.description : '',
+        composition: typeof row.composition === 'string' ? row.composition : undefined,
+        fitNote: typeof row.fit_note === 'string' ? row.fit_note : undefined,
+        careNote: typeof row.care_note === 'string' ? row.care_note : undefined,
+        colours: Array.isArray(row.colours) ? (row.colours as Product['colours']) : [],
+        sizes: Array.isArray(row.sizes)
+          ? row.sizes.filter((s): s is string => typeof s === 'string')
+          : [],
+        images: nestedImgs.length > 0 ? nestedImgs : directImgs,
+        featured: Boolean(row.featured ?? false),
+        isNewArrival: Boolean(row.is_new_arrival ?? false),
+        published: isPublished,
+        visibilityStatus: (isPublished ? 'active' : 'hidden') as Product['visibilityStatus'],
+        displayOrder,
+        createdAt: String(row.created_at ?? new Date().toISOString()),
+      };
+    })
+    .filter((p) => includeHidden || p.published);
+
+  return { collections, products };
+}
+
+export async function upsertSupabaseProduct(product: Product): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const payload = {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    description: product.description ?? '',
+    collection_id: product.collectionIds[0] ?? null,
+    visibility_status: product.published ? 'active' : 'hidden',
+    display_order: product.displayOrder ?? 0,
+  };
+
+  const { error } = await supabase.from('products').upsert(payload, { onConflict: 'id' });
+  if (error) throw new Error(`Failed to save product: ${error.message}`);
+
+  // Always sync product_images so removing the last image clears stale rows in Supabase
+  const { error: delImgErr } = await supabase
+    .from('product_images')
+    .delete()
+    .eq('product_id', product.id);
+  if (delImgErr) {
+    throw new Error(`Product saved, but clearing old images failed: ${delImgErr.message}`);
+  }
+
+  if (product.images.length > 0) {
+    const imgRows = product.images.map((url, idx) => ({
+      product_id: product.id,
+      image_url: url,
+      display_order: idx,
+    }));
+    const { error: imgErr } = await supabase.from('product_images').insert(imgRows);
+    if (imgErr) {
+      throw new Error(`Product saved, but images failed to sync: ${imgErr.message}`);
+    }
+  }
+}
+
+export async function deleteSupabaseProduct(productId: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  await supabase.from('product_images').delete().eq('product_id', productId);
+  const { error } = await supabase.from('products').delete().eq('id', productId);
+  if (error) throw new Error(`Failed to delete product: ${error.message}`);
+}
+
+export async function upsertSupabaseCollection(collection: Collection): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const basePayload = {
+    id: collection.id,
+    slug: collection.slug,
+    name: collection.name,
+    short_description: collection.shortDescription,
+    editorial_story: collection.editorialStory,
+    cover_image: collection.coverImage ?? null,
+    visibility_status: collection.visible ? 'active' : 'hidden',
+    display_order: collection.displayOrder ?? collection.sortOrder ?? 0,
+  };
+  const { error } = await supabase
+    .from('collections')
+    .upsert({ ...basePayload, headline: collection.headline }, { onConflict: 'id' });
+  if (error) {
+    if (error.message.toLowerCase().includes('headline')) {
+      const retry = await supabase.from('collections').upsert(basePayload, { onConflict: 'id' });
+      if (retry.error) throw new Error(`Failed to save collection: ${retry.error.message}`);
+      return;
+    }
+    throw new Error(`Failed to save collection: ${error.message}`);
+  }
+}
+
+export async function deleteSupabaseCollection(collectionId: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const { error } = await supabase.from('collections').delete().eq('id', collectionId);
+  if (error) throw new Error(`Failed to delete collection: ${error.message}`);
+}
+
+export async function updateSupabaseDisplayOrders(
+  table: 'products' | 'collections',
+  orderedIds: string[]
+): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const updates = orderedIds.map((id, idx) =>
+    supabase.from(table).update({ display_order: idx + 1 }).eq('id', id)
+  );
+  const results = await Promise.all(updates);
+  const failed = results.find((res) => res.error);
+  if (failed?.error) {
+    throw new Error(`Failed to update ${table} display order: ${failed.error.message}`);
+  }
+}
+
+export async function submitSupabaseEnquiry(payload: {
+  mobile: string;
+  email?: string;
+  name?: string;
+  city?: string;
+  enquiryType?: EnquiryType;
+  subject?: string;
+  message: string;
+  productRef?: string;
+  items?: EnquiryItem[];
+}): Promise<{ id: string; reference: string }> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+
+  const body = {
+    mobile: payload.mobile.trim(),
+    email: payload.email?.trim() || null,
+    name: payload.name?.trim() || null,
+    city: payload.city?.trim() || null,
+    enquiry_type: payload.enquiryType ?? 'General Enquiry',
+    subject: payload.subject?.trim() || 'Product / Store Enquiry',
+    message: payload.message.trim(),
+    product_ref: payload.productRef?.trim() || null,
+    items: payload.items ?? [],
+  };
+
+  // Prefer Edge Function `submit-enquiry`
+  const edgeRes = await supabase.functions.invoke('submit-enquiry', { body });
+  if (!edgeRes.error && edgeRes.data) {
+    const resObj = edgeRes.data as Record<string, unknown>;
+    const id = String(resObj.id ?? resObj.enquiry_id ?? `enq-${Date.now().toString(36)}`);
+    const reference = String(resObj.reference ?? resObj.ref ?? id);
+    return { id, reference };
+  }
+
+  // Fallback to documented RPC `public.submit_enquiry(...)`
+  const rpcRes = await supabase.rpc('submit_enquiry', {
+    p_mobile: body.mobile,
+    p_email: body.email,
+    p_message: body.message,
+    p_name: body.name,
+    p_items: body.items,
+  });
+
+  if (rpcRes.error) {
+    throw new Error(rpcRes.error.message || 'Could not submit enquiry to Supabase.');
+  }
+
+  const rpcData = rpcRes.data as Record<string, unknown> | string | null;
+  if (typeof rpcData === 'string') {
+    return { id: rpcData, reference: rpcData };
+  }
+  const id = String(rpcData?.id ?? `enq-${Date.now().toString(36)}`);
+  const reference = String(rpcData?.reference ?? id);
+  return { id, reference };
+}
+
+export async function fetchSupabaseEnquiries(): Promise<VisitorEnquiry[]> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+
+  const { data, error } = await supabase
+    .from('customer_enquiries')
+    .select('*, enquiry_items(*), enquiry_internal_notes(*)')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw new Error(`Could not load customer enquiries: ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => {
+    const r = row as Record<string, unknown>;
+    const rawItems = Array.isArray(r.enquiry_items)
+      ? (r.enquiry_items as Record<string, unknown>[])
+      : [];
+    const rawNotes = Array.isArray(r.enquiry_internal_notes)
+      ? (r.enquiry_internal_notes as Record<string, unknown>[])
+      : [];
+
+    const items: EnquiryItem[] = rawItems.map((it) => ({
+      id: typeof it.id === 'string' ? it.id : undefined,
+      productId: typeof it.product_id === 'string' ? it.product_id : undefined,
+      productName: String(it.product_name ?? it.name ?? 'Product'),
+      sku: typeof it.sku === 'string' ? it.sku : undefined,
+    }));
+
+    const internalNotes: EnquiryInternalNote[] = rawNotes
+      .map((n) => ({
+        id: String(n.id ?? `note-${Date.now()}`),
+        note: String(n.note ?? n.body ?? ''),
+        authorEmail: typeof n.author_email === 'string' ? n.author_email : undefined,
+        createdAt: String(n.created_at ?? new Date().toISOString()),
+      }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    return {
+      id: String(r.id),
+      reference: typeof r.reference === 'string' ? r.reference : String(r.id),
+      name: String(r.name ?? 'Customer'),
+      email: typeof r.email === 'string' && r.email ? r.email : undefined,
+      mobile: String(r.mobile ?? r.phone ?? ''),
+      city: String(r.city ?? ''),
+      enquiryType: (String(r.enquiry_type ?? 'General Enquiry') as EnquiryType),
+      subject: String(r.subject ?? 'Customer Enquiry'),
+      message: String(r.message ?? ''),
+      productRef: typeof r.product_ref === 'string' ? r.product_ref : undefined,
+      items,
+      internalNotes,
+      consentAccepted: true,
+      status: normalizeEnquiryStatus(typeof r.status === 'string' ? r.status : 'New'),
+      createdAt: String(r.created_at ?? new Date().toISOString()),
+      source: 'supabase',
+    };
+  });
+}
+
+export async function updateSupabaseEnquiryStatus(
+  id: string,
+  status: EnquiryStatus
+): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const { error } = await supabase
+    .from('customer_enquiries')
+    .update({ status })
+    .eq('id', id);
+  if (error) throw new Error(`Failed to update enquiry status: ${error.message}`);
+}
+
+export async function deleteSupabaseEnquiry(id: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const { error } = await supabase
+    .from('customer_enquiries')
+    .delete()
+    .eq('id', id);
+  if (error) throw new Error(`Failed to delete enquiry: ${error.message}`);
+}
+
+export async function addSupabaseEnquiryNote(
+  enquiryId: string,
+  note: string,
+  authorEmail?: string
+): Promise<EnquiryInternalNote> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const { data, error } = await supabase
+    .from('enquiry_internal_notes')
+    .insert({
+      enquiry_id: enquiryId,
+      note: note.trim(),
+      author_email: authorEmail ?? null,
+    })
+    .select()
+    .single();
+  if (error) throw new Error(`Failed to save internal note: ${error.message}`);
+  const row = data as Record<string, unknown>;
+  return {
+    id: String(row.id),
+    note: String(row.note ?? note.trim()),
+    authorEmail: typeof row.author_email === 'string' ? row.author_email : authorEmail,
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+  };
+}
+
+function mapCustomerStatus(raw?: unknown): CustomerAccountStatus {
+  const s = String(raw ?? '').toLowerCase();
+  if (s.includes('suspend') || s.includes('ban') || s.includes('disable')) return 'Suspended';
+  if (s.includes('pending') || s.includes('unconfirm')) return 'Pending Confirmation';
+  return 'Active';
+}
+
+export async function fetchSupabaseCustomers(params: {
+  page: number;
+  pageSize: number;
+  search?: string;
+}): Promise<{
+  customers: CustomerRecord[];
+  total: number;
+  activeCount: number;
+  pendingCount: number;
+  suspendedCount: number;
+}> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+
+  const { data, error } = await supabase.rpc('admin_list_customers', {
+    p_page: params.page,
+    p_page_size: params.pageSize,
+    p_search: params.search?.trim() || null,
+  });
+
+  if (error) {
+    throw new Error(`Could not load customers via admin_list_customers: ${error.message}`);
+  }
+
+  // Safely accept either an array of rows or an object `{ items, total, ... }`
+  const rows: Record<string, unknown>[] = Array.isArray(data)
+    ? (data as Record<string, unknown>[])
+    : Array.isArray((data as Record<string, unknown> | null)?.items)
+      ? ((data as Record<string, unknown>).items as Record<string, unknown>[])
+      : Array.isArray((data as Record<string, unknown> | null)?.customers)
+        ? ((data as Record<string, unknown>).customers as Record<string, unknown>[])
+        : [];
+
+  // Strictly project ONLY non-sensitive customer fields (never passwords, hashes, tokens)
+  const customers: CustomerRecord[] = rows.map((r) => {
+    const confirmedAt = r.email_confirmed_at;
+    const statusValue =
+      r.status !== undefined
+        ? mapCustomerStatus(r.status)
+        : confirmedAt
+          ? 'Active'
+          : 'Pending Confirmation';
+    return {
+      id: String(r.id ?? ''),
+      email: String(r.email ?? ''),
+      fullName: typeof r.full_name === 'string' && r.full_name ? r.full_name : undefined,
+      status: statusValue,
+      createdAt: String(r.created_at ?? ''),
+      lastLoginAt: typeof r.last_sign_in_at === 'string' ? r.last_sign_in_at : (typeof r.last_login_at === 'string' ? r.last_login_at : null),
+    };
+  });
+
+  const payloadObj = !Array.isArray(data) && data && typeof data === 'object'
+    ? (data as Record<string, unknown>)
+    : null;
+
+  const activeCount = Number(
+    payloadObj?.active_count ?? customers.filter((c) => c.status === 'Active').length
+  );
+  const pendingCount = Number(
+    payloadObj?.pending_count ?? customers.filter((c) => c.status === 'Pending Confirmation').length
+  );
+  const suspendedCount = Number(
+    payloadObj?.suspended_count ?? customers.filter((c) => c.status === 'Suspended').length
+  );
+  const total = Number(payloadObj?.total ?? customers.length);
+
+  return {
+    customers,
+    total,
+    activeCount,
+    pendingCount,
+    suspendedCount,
+  };
+}
