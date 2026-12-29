@@ -18,12 +18,16 @@ import prodTrouserOliveImg from '../assets/images/prod_trouser_olive_17983675777
 import prodDenimIndigoImg from '../assets/images/prod_denim_indigo_1798367578598.jpg';
 import prodDenimCharcoalImg from '../assets/images/prod_denim_charcoal_1798367578354.jpg';
 
+import heroShirtStripedImg from '../assets/images/hero_shirt_striped.png';
+import heroShirtIvoryImg from '../assets/images/hero_shirt_ivory.png';
+import heroShirtCharcoalImg from '../assets/images/hero_shirt_charcoal.png';
+
 export const INITIAL_BRAND_STATE: BrandState = {
   content: {
     brandName: 'JOG',
     fullName: "John O' Groats",
     logoImage: undefined,
-    heroImage: heroCampaignImg,
+    heroImage: heroShirtStripedImg,
     heroEyebrow: "JOG – John O' Groats · Men's Clothing",
     heroHeadline: 'Designed for Everyday Confidence.',
     heroStatement:
@@ -31,7 +35,7 @@ export const INITIAL_BRAND_STATE: BrandState = {
     heroSlides: [
       {
         id: 'slide-1',
-        image: heroCampaignImg,
+        image: heroShirtStripedImg,
         eyebrow: "JOG – John O' Groats · Men's Clothing",
         headline: 'Designed for Everyday Confidence.',
         statement:
@@ -41,7 +45,7 @@ export const INITIAL_BRAND_STATE: BrandState = {
       },
       {
         id: 'slide-2',
-        image: shirtsEditorialImg,
+        image: heroShirtIvoryImg,
         eyebrow: '01 · Casual Shirts',
         headline: 'Everyday Style. Refined Details.',
         statement:
@@ -51,11 +55,11 @@ export const INITIAL_BRAND_STATE: BrandState = {
       },
       {
         id: 'slide-3',
-        image: storeInteriorImg,
+        image: heroShirtCharcoalImg,
         eyebrow: 'Physical Retail Presence',
         headline: 'Four Stores Across Tamil Nadu.',
         statement:
-          'Visit JOG in Komarapalayam, Sankagiri, Idappadi, and Sathyamangalam to experience the collections in person.',
+          'Visit JOG in Komarapalayam, Sankagiri, Edappadi, and Sathyamangalam to experience the collections in person.',
         ctaLabel: 'Our Stores',
         ctaRoute: '/stores',
       },
@@ -296,19 +300,19 @@ export const INITIAL_BRAND_STATE: BrandState = {
     {
       id: 'store-03',
       code: '03',
-      name: 'JOG Idappadi',
-      locality: 'Idappadi',
+      name: 'JOG Edappadi',
+      locality: 'Edappadi',
       district: 'Salem District',
       state: 'Tamil Nadu',
       country: 'India',
       landmark: 'Opposite Government Hospital (GH)',
-      address: 'Opposite Government Hospital (GH), Idappadi, Salem District, Tamil Nadu.',
+      address: 'Opposite Government Hospital (GH), Edappadi, Salem District, Tamil Nadu.',
       addressConfirmed: true,
       mapsUrl:
-        'https://www.google.com/maps/search/?api=1&query=Opposite+Government+Hospital+Idappadi+Salem+Tamil+Nadu',
+        'https://www.google.com/maps/search/?api=1&query=Opposite+Government+Hospital+Edappadi+Salem+Tamil+Nadu',
       images: [storeRackImg],
       description:
-        'Physical retail location in Idappadi presenting the JOG men’s clothing collection.',
+        'Physical retail location in Edappadi presenting the JOG men’s clothing collection.',
     },
     {
       id: 'store-04',

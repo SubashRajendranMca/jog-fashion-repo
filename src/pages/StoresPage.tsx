@@ -1,133 +1,166 @@
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { useBrand } from '../context/BrandContext';
 import { MediaFrame } from '../components/MediaFrame';
-import { Reveal } from '../components/Reveal';
+import {
+  ClipReveal,
+  FadeUp,
+  MaskReveal,
+} from '../components/motion/MotionPrimitives';
 
 export function StoresPage() {
-  const { state, navigate } = useBrand();
+  const { state, openEnquiryModal } = useBrand();
   const { stores } = state;
 
   return (
-    <main className="mx-auto max-w-[1320px] px-5 pt-28 pb-20 sm:px-8 lg:px-12 lg:pt-32">
-      <Reveal>
-        <div className="max-w-2xl border-b border-line pb-8">
-          <p className="type-label text-ink-muted">Physical Retail Presence</p>
-          <h1 className="type-page mt-2.5 text-ink">Our Stores</h1>
-          <p className="type-body mt-4 text-ink-muted">
-            Visit JOG – John O&apos; Groats across our four physical stores in Namakkal, Salem, and Erode districts, Tamil Nadu.
-          </p>
+    <main className="bg-canvas pt-[76px] text-ink">
+      {/* Masthead */}
+      <section className="border-b border-line bg-canvas">
+        <div className="mx-auto max-w-[1440px] px-5 pt-14 pb-12 sm:px-8 lg:px-14 lg:pt-20 lg:pb-16">
+          <FadeUp>
+            <p className="type-label text-ink-muted">Physical Retail Presence</p>
+          </FadeUp>
+          <MaskReveal delay={0.04} className="mt-3">
+            <h1 className="type-monumental text-ink">Our Stores</h1>
+          </MaskReveal>
+          <FadeUp delay={0.08}>
+            <p className="type-body mt-5 max-w-[56ch] text-ink-muted">
+              Visit JOG – John O&apos; Groats across our four physical showrooms in Namakkal, Salem, and Erode districts, Tamil Nadu.
+            </p>
+          </FadeUp>
         </div>
-      </Reveal>
+      </section>
 
-      <div className="mt-12 space-y-12">
-        {stores.map((store, idx) => (
-          <Reveal key={store.id} delayMs={idx * 45}>
-            <article className="border-b border-line pb-12 last:border-b-0 last:pb-0">
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-                <div className="lg:col-span-5">
-                  <MediaFrame
-                    src={store.images[0]}
-                    alt={`${store.name} — ${store.landmark}`}
-                    aspectClassName="aspect-[16/10] w-full"
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    fallbackIndex={`STORE ${store.code}`}
-                    fallbackTitle={store.name}
-                    fallbackNote={store.landmark}
-                    darkSurface={idx % 2 === 1}
-                  />
-                </div>
+      {/* Store Showcases */}
+      <div>
+        {stores.map((store, idx) => {
+          const isPaper = idx % 2 === 0;
+          const reverse = idx % 2 === 1;
 
-                <div className="lg:col-span-7">
-                  <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-ink-muted">
-                    <span className="tabular-nums tracking-[0.08em]">STORE {store.code}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{store.district}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{store.state}</span>
+          return (
+            <section
+              key={store.id}
+              className={`border-b border-line ${isPaper ? 'bg-paper' : 'bg-canvas'} text-ink`}
+            >
+              <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-14 lg:py-24">
+                <article className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+                  <div className={`lg:col-span-6 ${reverse ? 'lg:order-2' : ''}`}>
+                    <ClipReveal direction={reverse ? 'left' : 'up'}>
+                      <MediaFrame
+                        src={store.images[0]}
+                        alt={`${store.name} — ${store.landmark}`}
+                        aspectClassName="aspect-[4/3]"
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        fallbackIndex={`STORE ${store.code}`}
+                        fallbackTitle={store.name}
+                        fallbackNote={store.landmark}
+                      />
+                    </ClipReveal>
                   </div>
 
-                  <h2 className="type-section mt-2.5 text-ink">{store.name}</h2>
-
-                  <p className="mt-2 text-[14px] font-medium text-peat">
-                    {store.landmark}
-                  </p>
-
-                  {store.description && (
-                    <p className="type-body mt-3.5 max-w-[58ch] text-ink-muted">
-                      {store.description}
-                    </p>
-                  )}
-
-                  <dl className="mt-6 space-y-3 border-t border-line pt-5 text-[15px]">
-                    <div className="flex items-start gap-3">
-                      <MapPin className="mt-1 h-4 w-4 shrink-0 text-ink-muted" />
-                      <dd className="text-ink">{store.address}</dd>
+                  <FadeUp
+                    delay={0.06}
+                    className={`lg:col-span-6 ${reverse ? 'lg:order-1' : ''}`}
+                  >
+                    <div className="flex flex-wrap items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#C23500]">
+                      <span className="tabular-nums">Store {store.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{store.district}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-ink-muted">{store.state}</span>
                     </div>
 
-                    {store.phone && (
-                      <div className="flex items-start gap-3">
-                        <Phone className="mt-1 h-4 w-4 shrink-0 text-ink-muted" />
-                        <dd className="tabular-nums text-ink">
-                          <a href={`tel:${store.phone.replace(/\s+/g, '')}`} className="hover:underline">
-                            {store.phone}
-                          </a>
-                        </dd>
-                      </div>
+                    <h2 className="type-page mt-3 text-ink">{store.name}</h2>
+
+                    <p className="mt-3 font-display text-[1.25rem] italic text-ink/85">
+                      {store.landmark}
+                    </p>
+
+                    {store.description && (
+                      <p className="type-body mt-4 max-w-[54ch] text-ink-muted">
+                        {store.description}
+                      </p>
                     )}
 
-                    {store.email && (
+                    <dl className="mt-7 space-y-3.5 border-t border-line pt-6 text-[14.5px]">
                       <div className="flex items-start gap-3">
-                        <Mail className="mt-1 h-4 w-4 shrink-0 text-ink-muted" />
-                        <dd className="text-ink">
-                          <a href={`mailto:${store.email}`} className="underline underline-offset-4">
-                            {store.email}
-                          </a>
-                        </dd>
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                        <dd className="text-ink">{store.address}</dd>
                       </div>
-                    )}
 
-                    {store.openingHours && store.openingHours.length > 0 && (
-                      <div className="flex items-start gap-3">
-                        <Clock className="mt-1 h-4 w-4 shrink-0 text-ink-muted" />
-                        <div className="w-full max-w-xs space-y-1 text-[14px]">
-                          {store.openingHours.map((slot) => (
-                            <div key={slot.days} className="flex justify-between gap-4">
-                              <span className="text-ink-muted">{slot.days}</span>
-                              <span className="tabular-nums text-ink">{slot.hours}</span>
-                            </div>
-                          ))}
+                      {store.phone && (
+                        <div className="flex items-start gap-3">
+                          <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                          <dd className="tabular-nums text-ink">
+                            <a
+                              href={`tel:${store.phone.replace(/\s+/g, '')}`}
+                              className="underline underline-offset-4 hover:text-[#C23500]"
+                            >
+                              {store.phone}
+                            </a>
+                          </dd>
                         </div>
-                      </div>
-                    )}
-                  </dl>
+                      )}
 
-                  <div className="mt-7 flex flex-wrap gap-3">
-                    <a
-                      href={store.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="jog-btn-primary inline-flex min-h-[44px] items-center gap-2 px-6 text-[14px] font-medium"
-                    >
-                      Directions
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          `/contact?subject=${encodeURIComponent(`Store Enquiry — ${store.name}`)}`
-                        )
-                      }
-                      className="jog-btn-secondary inline-flex min-h-[44px] items-center px-6 text-[14px] font-medium"
-                    >
-                      Enquire
-                    </button>
-                  </div>
-                </div>
+                      {store.email && (
+                        <div className="flex items-start gap-3">
+                          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                          <dd className="text-ink">
+                            <a
+                              href={`mailto:${store.email}`}
+                              className="underline underline-offset-4 hover:text-[#C23500]"
+                            >
+                              {store.email}
+                            </a>
+                          </dd>
+                        </div>
+                      )}
+
+                      {store.openingHours && store.openingHours.length > 0 && (
+                        <div className="flex items-start gap-3">
+                          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                          <div className="w-full max-w-xs space-y-1 text-[13.5px]">
+                            {store.openingHours.map((slot) => (
+                              <div key={slot.days} className="flex justify-between gap-4">
+                                <span className="text-ink-muted">{slot.days}</span>
+                                <span className="font-medium tabular-nums text-ink">
+                                  {slot.hours}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </dl>
+
+                    <div className="mt-8 flex flex-wrap gap-3.5">
+                      <a
+                        href={store.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group jog-btn-primary inline-flex min-h-[48px] items-center gap-2 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                      >
+                        <span>Directions</span>
+                        <ArrowUpRight className="jog-arrow h-4 w-4 text-[#FF4D0D] group-hover:text-[#FBF9F4]" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openEnquiryModal({
+                            enquiryType: 'Store Visit',
+                            subject: `Store Enquiry — ${store.name}`,
+                          })
+                        }
+                        className="jog-btn-secondary inline-flex min-h-[48px] items-center px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                      >
+                        Enquire
+                      </button>
+                    </div>
+                  </FadeUp>
+                </article>
               </div>
-            </article>
-          </Reveal>
-        ))}
+            </section>
+          );
+        })}
       </div>
     </main>
   );

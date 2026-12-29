@@ -1,17 +1,64 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Search, X, ZoomIn } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  X,
+  ZoomIn,
+} from 'lucide-react';
 import { useBrand } from '../context/BrandContext';
 import { MediaFrame } from '../components/MediaFrame';
-import { Reveal } from '../components/Reveal';
+import {
+  EDITORIAL_EASE,
+  FadeUp,
+  MaskReveal,
+} from '../components/motion/MotionPrimitives';
+import { getProductFocusClass } from '../lib/mediaFocus';
 
 interface CataloguePageProps {
   productSlug?: string;
 }
 
 const CORE_CATEGORIES = ['All', 'Casual Shirts', 'Cotton Trousers', 'Denim'];
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'name', label: 'Name (A–Z)' },
+] as const;
+type SortOption = (typeof SORT_OPTIONS)[number]['value'];
+
+const FILTER_STORAGE_KEY = 'jog_catalogue_filter_v2';
+
+function loadSavedFilters(): { category: string; query: string; sort: SortOption } {
+  try {
+    const raw = window.sessionStorage.getItem(FILTER_STORAGE_KEY);
+    if (!raw) return { category: 'All', query: '', sort: 'featured' };
+    const parsed = JSON.parse(raw) as {
+      category?: unknown;
+      query?: unknown;
+      sort?: unknown;
+    };
+    const category =
+      typeof parsed.category === 'string' && CORE_CATEGORIES.includes(parsed.category)
+        ? parsed.category
+        : 'All';
+    const query = typeof parsed.query === 'string' ? parsed.query : '';
+    const sort: SortOption =
+      parsed.sort === 'newest' || parsed.sort === 'name' ? parsed.sort : 'featured';
+    return { category, query, sort };
+  } catch {
+    return { category: 'All', query: '', sort: 'featured' };
+  }
+}
 
 export function CataloguePage({ productSlug }: CataloguePageProps) {
-  const { state, navigate } = useBrand();
+  const { state, navigate, openEnquiryModal } = useBrand();
+  const prefersReduced = useReducedMotion();
+
   const publishedProducts = useMemo(
     () =>
       state.products
@@ -20,15 +67,61 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
     [state.products]
   );
 
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    () => loadSavedFilters().category
+  );
+  const [searchQuery, setSearchQuery] = useState<string>(
+    () => loadSavedFilters().query
+  );
+  const [sortBy, setSortBy] = useState<SortOption>(() => loadSavedFilters().sort);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedColour, setSelectedColour] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        FILTER_STORAGE_KEY,
+        JSON.stringify({ category: selectedCategory, query: searchQuery, sort: sortBy })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [selectedCategory, searchQuery, sortBy]);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+    setSelectedColour(null);
+    setLightboxOpen(false);
+  }, [productSlug]);
+
+  const activeProduct = productSlug
+    ? publishedProducts.find((p) => p.slug === productSlug)
+    : undefined;
+  const activeImagesLength = activeProduct?.images.length ?? 0;
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxOpen(false);
+      } else if (e.key === 'ArrowLeft' && activeImagesLength > 1) {
+        setActiveImageIndex((prev) => (prev - 1 + activeImagesLength) % activeImagesLength);
+      } else if (e.key === 'ArrowRight' && activeImagesLength > 1) {
+        setActiveImageIndex((prev) => (prev + 1) % activeImagesLength);
+      }
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxOpen, activeImagesLength]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return publishedProducts.filter((product) => {
+    const list = publishedProducts.filter((product) => {
       const matchesCategory =
         selectedCategory === 'All' || product.category === selectedCategory;
       const matchesSearch =
@@ -39,18 +132,29 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
         (product.description ?? '').toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
     });
-  }, [publishedProducts, selectedCategory, searchQuery]);
+
+    if (sortBy === 'newest') {
+      return [...list].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+    if (sortBy === 'name') {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return list;
+  }, [publishedProducts, selectedCategory, searchQuery, sortBy]);
 
   if (productSlug) {
-    const product = publishedProducts.find((p) => p.slug === productSlug);
+    const product = activeProduct;
     if (!product) {
       return (
-        <main className="mx-auto max-w-[1320px] px-5 pt-32 pb-24 sm:px-8 lg:px-12">
-          <h1 className="type-page text-ink">Product not found</h1>
+        <main className="mx-auto max-w-[1440px] px-5 pt-36 pb-28 sm:px-8 lg:px-14">
+          <p className="type-label text-ink-muted">Catalogue</p>
+          <h1 className="type-page mt-3 text-ink">Garment not found</h1>
           <button
             type="button"
             onClick={() => navigate('/catalogue')}
-            className="jog-btn-secondary mt-8 inline-flex items-center gap-2 px-6 py-3 text-[14px] font-medium"
+            className="jog-btn-secondary mt-8 inline-flex min-h-[48px] items-center gap-2 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Catalogue
@@ -66,397 +170,588 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
       .filter((p) => p.id !== product.id && p.category === product.category)
       .slice(0, 3);
 
+    const parentCollection = state.collections.find(
+      (c) =>
+        product.collectionIds.includes(c.id) ||
+        c.name.toLowerCase() === product.category.toLowerCase()
+    );
+
     return (
-      <main className="mx-auto max-w-[1320px] px-5 pt-28 pb-20 sm:px-8 lg:px-12 lg:pt-32">
-        <div className="mb-8 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => navigate('/catalogue')}
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Catalogue
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/collections')}
-            className="jog-link-underline text-[13px] font-medium text-ink"
-          >
-            View Collections
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <div className="relative">
-              <MediaFrame
-                src={currentImage}
-                alt={`${product.name} — view ${safeIdx + 1}`}
-                aspectClassName="aspect-[3/4] sm:aspect-[4/5]"
-                imgClassName="object-top"
-                loading="eager"
-                fallbackTitle={product.name}
-              />
-              {currentImage && (
-                <button
-                  type="button"
-                  onClick={() => setLightboxImage(currentImage)}
-                  className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 bg-ink/85 px-3.5 py-2 text-[12px] font-medium text-canvas hover:bg-ink"
-                  aria-label="Enlarge product photograph"
-                >
-                  <ZoomIn className="h-3.5 w-3.5" />
-                  Zoom
-                </button>
-              )}
-            </div>
-
-            {product.images.length > 1 && (
-              <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
-                {product.images.map((img, i) => (
-                  <button
-                    key={`${product.id}-thumb-${i}`}
-                    type="button"
-                    onClick={() => setActiveImageIndex(i)}
-                    className={`overflow-hidden border transition-opacity ${
-                      safeIdx === i
-                        ? 'border-ink opacity-100'
-                        : 'border-transparent opacity-60 hover:opacity-100'
-                    }`}
-                    aria-label={`Show image ${i + 1}`}
-                  >
-                    <MediaFrame
-                      src={img}
-                      alt={`${product.name} view ${i + 1}`}
-                      aspectClassName="aspect-[3/4]"
-                    />
-                  </button>
-                ))}
-              </div>
+      <main className="bg-canvas pt-[76px] text-ink">
+        <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-14 lg:py-12">
+          <div className="mb-8 flex items-center justify-between gap-4 border-b border-line pb-4">
+            <button
+              type="button"
+              onClick={() => navigate('/catalogue')}
+              className="inline-flex min-h-[44px] items-center gap-2 font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink-muted transition-colors hover:text-[#C23500]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Catalogue
+            </button>
+            {parentCollection && (
+              <button
+                type="button"
+                onClick={() => navigate(`/collections/${parentCollection.slug}`)}
+                className="jog-link-underline min-h-[44px] font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+              >
+                {parentCollection.name}
+              </button>
             )}
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-24">
-              <div className="flex items-center gap-2 text-[12px] font-medium text-ink-muted">
-                <span>{product.category}</span>
-                {product.sku && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{product.sku}</span>
-                  </>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+            {/* Editorial Garment Gallery */}
+            <div className="lg:col-span-7">
+              <div className="relative overflow-hidden bg-[#E4DFD5]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${product.id}-img-${safeIdx}`}
+                    initial={{ opacity: 0.3, scale: prefersReduced ? 1 : 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0.2 }}
+                    transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
+                  >
+                    <MediaFrame
+                      src={currentImage}
+                      alt={`${product.name} — view ${safeIdx + 1}`}
+                      aspectClassName="aspect-[3/4]"
+                      imgClassName={getProductFocusClass(product.category, safeIdx > 0)}
+                      loading="eager"
+                      fallbackTitle={product.name}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                {currentImage && (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    className="absolute right-4 bottom-4 inline-flex min-h-[44px] items-center gap-2 bg-[#141412]/90 px-4 font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-[#FBF9F4] transition-colors hover:bg-[#FF4D0D] hover:text-[#141412]"
+                    aria-label="Enlarge garment photograph"
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                    Inspect
+                  </button>
                 )}
               </div>
 
-              <h1 className="type-page mt-3 text-ink">{product.name}</h1>
-
-              {product.description && (
-                <p className="type-body mt-5 text-ink-muted">
-                  {product.description}
-                </p>
-              )}
-
-              {product.colours.length > 0 && (
-                <div className="mt-8 border-t border-line pt-6">
-                  <div className="flex items-center justify-between text-[13px]">
-                    <span className="text-ink-muted">Available Colours</span>
-                    <span className="font-medium text-ink">{currentColourName}</span>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2.5">
-                    {product.colours.map((colour) => {
-                      const isSelected = currentColourName === colour.name;
-                      return (
-                        <button
-                          key={colour.name}
-                          type="button"
-                          onClick={() => setSelectedColour(colour.name)}
-                          className={`inline-flex items-center gap-2 border px-3 py-2 text-[13px] transition-colors ${
-                            isSelected
-                              ? 'border-ink bg-paper text-ink'
-                              : 'border-line text-ink-muted hover:border-ink/60 hover:text-ink'
-                          }`}
-                        >
-                          <span
-                            className="h-3.5 w-3.5 rounded-full border border-black/15"
-                            style={{ backgroundColor: colour.hex }}
-                          />
-                          {colour.name}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {product.images.length > 1 && (
+                <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
+                  {product.images.map((img, i) => (
+                    <button
+                      key={`${product.id}-thumb-${i}`}
+                      type="button"
+                      onClick={() => setActiveImageIndex(i)}
+                      className={`overflow-hidden border transition-opacity duration-200 ${
+                        safeIdx === i
+                          ? 'border-[#FF4D0D] opacity-100'
+                          : 'border-transparent opacity-60 hover:opacity-100'
+                      }`}
+                      aria-label={`Show image ${i + 1}`}
+                    >
+                      <MediaFrame
+                        src={img}
+                        alt={`${product.name} view ${i + 1}`}
+                        aspectClassName="aspect-[3/4]"
+                        imgClassName={getProductFocusClass(product.category, i > 0)}
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
+            </div>
 
-              {product.sizes.length > 0 && (
-                <div className="mt-6 border-t border-line pt-6">
-                  <span className="text-[13px] text-ink-muted">Available Sizes</span>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {product.sizes.map((size) => (
-                      <span
-                        key={size}
-                        className="inline-flex min-w-[44px] items-center justify-center border border-line bg-paper px-3 py-2 text-[13px] tabular-nums text-ink"
-                      >
-                        {size}
+            {/* Sticky Editorial Specification Column */}
+            <div className="lg:col-span-5">
+              <div className="lg:sticky lg:top-28">
+                <div className="flex flex-wrap items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#C23500]">
+                  <span>{product.category}</span>
+                  {product.sku && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums text-ink-muted">{product.sku}</span>
+                    </>
+                  )}
+                </div>
+
+                <h1 className="type-page mt-3 text-ink">{product.name}</h1>
+
+                {product.description && (
+                  <p className="type-body mt-5 text-ink-muted">{product.description}</p>
+                )}
+
+                {product.colours.length > 0 && (
+                  <div className="mt-8 border-t border-line pt-6">
+                    <div className="flex items-center justify-between text-[13px]">
+                      <span className="type-label text-ink-muted">Colour</span>
+                      <span className="font-sans font-semibold text-ink">
+                        {currentColourName}
                       </span>
-                    ))}
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2.5">
+                      {product.colours.map((colour) => {
+                        const isSelected = currentColourName === colour.name;
+                        return (
+                          <button
+                            key={colour.name}
+                            type="button"
+                            onClick={() => setSelectedColour(colour.name)}
+                            className={`inline-flex min-h-[42px] items-center gap-2.5 border px-3.5 text-[13px] transition-colors ${
+                              isSelected
+                                ? 'border-ink bg-paper font-medium text-ink'
+                                : 'border-line bg-transparent text-ink-muted hover:border-ink hover:text-ink'
+                            }`}
+                          >
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-black/20"
+                              style={{ backgroundColor: colour.hex }}
+                            />
+                            {colour.name}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
+                )}
+
+                {product.sizes.length > 0 && (
+                  <div className="mt-6 border-t border-line pt-6">
+                    <span className="type-label text-ink-muted">Available Sizes</span>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {product.sizes.map((size) => (
+                        <span
+                          key={size}
+                          className="inline-flex min-h-[42px] min-w-[46px] items-center justify-center border border-line bg-paper px-3.5 font-sans text-[12.5px] font-semibold tabular-nums text-ink"
+                        >
+                          {size}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {(product.composition || product.fitNote || product.careNote) && (
+                  <dl className="mt-7 divide-y divide-line border-y border-line text-[14.5px]">
+                    {product.composition && (
+                      <div className="grid grid-cols-3 gap-4 py-4">
+                        <dt className="type-label pt-0.5 text-ink-muted">Fabric</dt>
+                        <dd className="col-span-2 text-ink">{product.composition}</dd>
+                      </div>
+                    )}
+                    {product.fitNote && (
+                      <div className="grid grid-cols-3 gap-4 py-4">
+                        <dt className="type-label pt-0.5 text-ink-muted">Fit</dt>
+                        <dd className="col-span-2 text-ink">{product.fitNote}</dd>
+                      </div>
+                    )}
+                    {product.careNote && (
+                      <div className="grid grid-cols-3 gap-4 py-4">
+                        <dt className="type-label pt-0.5 text-ink-muted">Care</dt>
+                        <dd className="col-span-2 text-ink">{product.careNote}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
+
+                <p className="mt-6 text-[13.5px] leading-relaxed text-ink-muted">
+                  Visit our Tamil Nadu stores in Komarapalayam, Sankagiri, Edappadi, or Sathyamangalam to experience this garment in person.
+                </p>
+
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openEnquiryModal({
+                        enquiryType: product.category,
+                        subject: `Enquiry: ${product.name}`,
+                        productRef: product.sku || product.name,
+                        message: `I would like to enquire about ${product.name}${
+                          currentColourName ? ` (${currentColourName})` : ''
+                        }.`,
+                      })
+                    }
+                    className="group jog-btn-primary inline-flex min-h-[50px] flex-1 items-center justify-center gap-2.5 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                  >
+                    <span>Enquire About This Piece</span>
+                    <ArrowUpRight className="jog-arrow h-4 w-4 text-[#FF4D0D] group-hover:text-[#FBF9F4]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/stores')}
+                    className="jog-btn-secondary inline-flex min-h-[50px] items-center justify-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                  >
+                    Stores
+                  </button>
                 </div>
-              )}
-
-              {(product.composition || product.fitNote || product.careNote) && (
-                <dl className="mt-8 divide-y divide-line border-y border-line text-[14px]">
-                  {product.composition && (
-                    <div className="grid grid-cols-3 gap-4 py-3.5">
-                      <dt className="text-ink-muted">Composition</dt>
-                      <dd className="col-span-2 text-ink">{product.composition}</dd>
-                    </div>
-                  )}
-                  {product.fitNote && (
-                    <div className="grid grid-cols-3 gap-4 py-3.5">
-                      <dt className="text-ink-muted">Fit</dt>
-                      <dd className="col-span-2 text-ink">{product.fitNote}</dd>
-                    </div>
-                  )}
-                  {product.careNote && (
-                    <div className="grid grid-cols-3 gap-4 py-3.5">
-                      <dt className="text-ink-muted">Care</dt>
-                      <dd className="col-span-2 text-ink">{product.careNote}</dd>
-                    </div>
-                  )}
-                </dl>
-              )}
-
-              <p className="mt-6 text-[13px] leading-relaxed text-ink-muted">
-                Brand showcase only. Visit our stores in Komarapalayam, Sankagiri, Idappadi, or Sathyamangalam to explore this style in person.
-              </p>
-
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate(
-                      `/contact?subject=${encodeURIComponent(`Enquiry: ${product.name}`)}${
-                        product.sku ? `&product=${encodeURIComponent(product.sku)}` : ''
-                      }`
-                    )
-                  }
-                  className="jog-btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 px-6 text-[14px] font-medium"
-                >
-                  Enquire About This Style
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/stores')}
-                  className="jog-btn-secondary inline-flex min-h-[48px] items-center justify-center px-6 text-[14px] font-medium"
-                >
-                  Find a Store
-                </button>
               </div>
             </div>
           </div>
+
+          {/* Related Styles */}
+          {related.length > 0 && (
+            <section className="mt-20 border-t border-line pt-14">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="type-label text-ink-muted">More From Chapter</p>
+                  <h2 className="type-section mt-2 text-ink">
+                    Related in {product.category}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/catalogue')}
+                  className="group jog-link-underline min-h-[44px] font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+                >
+                  <span>View All</span>
+                  <ArrowRight className="jog-arrow-right h-4 w-4 text-[#FF4D0D]" />
+                </button>
+              </div>
+              <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
+                {related.map((item) => (
+                  <article key={item.id} className="group">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/products/${item.slug}`)}
+                      className="block w-full text-left"
+                    >
+                      <MediaFrame
+                        src={item.images[0]}
+                        alt={item.name}
+                        aspectClassName="aspect-[3/4]"
+                        imgClassName={`${getProductFocusClass(item.category)} group-hover:scale-[1.035]`}
+                      />
+                      <div className="mt-3 flex items-start justify-between gap-2">
+                        <p className="font-display text-[1.12rem] text-ink transition-colors group-hover:text-[#C23500]">
+                          {item.name}
+                        </p>
+                        <ArrowUpRight className="jog-arrow h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                      </div>
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
-        {related.length > 0 && (
-          <section className="mt-20 border-t border-line pt-12">
-            <h2 className="type-section text-ink">More in {product.category}</h2>
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
-              {related.map((item) => (
-                <article
-                  key={item.id}
-                  onClick={() => {
-                    setActiveImageIndex(0);
-                    setSelectedColour(null);
-                    navigate(`/products/${item.slug}`);
-                  }}
-                  className="group cursor-pointer"
-                >
-                  <MediaFrame
-                    src={item.images[0]}
-                    alt={item.name}
-                    aspectClassName="aspect-[3/4]"
-                    imgClassName="group-hover:scale-105"
-                  />
-                  <p className="type-product mt-3 text-ink group-hover:opacity-75">
-                    {item.name}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {lightboxImage && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c0c0b]/94 p-4 sm:p-10 jog-fade-in"
-            role="dialog"
-            aria-modal="true"
-            onClick={() => setLightboxImage(null)}
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxImage(null)}
-              className="absolute top-5 right-5 inline-flex h-11 w-11 items-center justify-center border border-white/30 text-white hover:bg-white/10"
-              aria-label="Close enlarged view"
+        {/* Full-screen Multi-Image Lightbox */}
+        <AnimatePresence>
+          {lightboxOpen && currentImage && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[90] flex items-center justify-center bg-[#141412]/96 p-4 sm:p-10"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Enlarged view of ${product.name}`}
+              onClick={() => setLightboxOpen(false)}
             >
-              <X className="h-5 w-5" />
-            </button>
-            <img
-              src={lightboxImage}
-              alt={product.name}
-              referrerPolicy="no-referrer"
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] max-w-full object-contain"
-            />
-          </div>
-        )}
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                className="absolute top-5 right-5 inline-flex h-11 w-11 items-center justify-center border border-[#FBF9F4]/30 text-[#FBF9F4] transition-colors hover:border-[#FF4D0D] hover:bg-[#FF4D0D] hover:text-[#141412]"
+                aria-label="Close enlarged view"
+              >
+                <X className="h-5 w-5" />
+              </button>
+
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex(
+                        (prev) => (prev - 1 + product.images.length) % product.images.length
+                      );
+                    }}
+                    aria-label="Previous image"
+                    className="absolute left-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[#FBF9F4]/30 bg-[#141412]/60 text-[#FBF9F4] transition-colors hover:border-[#FF4D0D] hover:bg-[#FF4D0D] hover:text-[#141412] sm:left-8"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex((prev) => (prev + 1) % product.images.length);
+                    }}
+                    aria-label="Next image"
+                    className="absolute right-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[#FBF9F4]/30 bg-[#141412]/60 text-[#FBF9F4] transition-colors hover:border-[#FF4D0D] hover:bg-[#FF4D0D] hover:text-[#141412] sm:right-8"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                  <span className="absolute bottom-6 left-1/2 -translate-x-1/2 font-sans text-[12px] font-semibold tabular-nums tracking-[0.14em] text-[#FBF9F4]/80">
+                    0{safeIdx + 1} / 0{product.images.length}
+                  </span>
+                </>
+              )}
+
+              <motion.img
+                key={currentImage}
+                initial={{ scale: 0.97, opacity: 0.3 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.97, opacity: 0.2 }}
+                transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                src={currentImage}
+                alt={`${product.name} — enlarged view ${safeIdx + 1}`}
+                referrerPolicy="no-referrer"
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[86vh] max-w-full object-contain"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-[1320px] px-5 pt-28 pb-20 sm:px-8 lg:px-12 lg:pt-32">
-      <Reveal>
-        <div className="flex flex-col justify-between gap-6 border-b border-line pb-8 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <p className="type-label text-ink-muted">JOG – John O&apos; Groats</p>
-            <h1 className="type-page mt-2.5 text-ink">Product Catalogue</h1>
-            <p className="type-body mt-4 text-ink-muted">
-              Browse Casual Shirts, Cotton Trousers, and Denim. JOG garments are presented online and available in person at our four physical stores.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/collections')}
-            className="jog-link-underline w-fit text-[14px] font-medium text-ink"
-          >
-            Back to Collections
-          </button>
-        </div>
-      </Reveal>
-
-      <div className="mt-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex flex-wrap items-center gap-2">
-          {CORE_CATEGORIES.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 whitespace-nowrap px-4 py-2 text-[14px] font-medium transition-colors ${
-                  active
-                    ? 'bg-ink text-canvas'
-                    : 'border border-line bg-paper text-ink-muted hover:border-ink hover:text-ink'
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search catalogue..."
-            className="h-10 w-full border border-line bg-paper pr-3 pl-10 text-[14px] text-ink placeholder:text-ink-muted/70 focus:border-ink focus:outline-none"
-          />
-        </div>
-      </div>
-
-      {filteredProducts.length === 0 ? (
-        <div className="mt-10 border border-line bg-paper p-8 sm:p-10">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <p className="type-label text-ink-muted">Catalogue Ready</p>
-              <h2 className="type-section mt-2 text-ink">
-                {selectedCategory === 'All'
-                  ? 'No matching styles found.'
-                  : `No published ${selectedCategory} match your search.`}
-              </h2>
-              <p className="type-body mt-3 max-w-xl text-ink-muted">
-                Clear your search filter or manage and upload original JOG product photographs in Admin Studio.
+    <main className="bg-canvas pt-[76px] text-ink">
+      <div className="mx-auto max-w-[1440px] px-5 pt-14 pb-24 sm:px-8 lg:px-14 lg:pt-20">
+        <div className="flex flex-col justify-between gap-6 border-b border-line pb-10 lg:flex-row lg:items-end">
+          <div>
+            <FadeUp>
+              <p className="type-label text-ink-muted">JOG – John O&apos; Groats</p>
+            </FadeUp>
+            <MaskReveal delay={0.04} className="mt-3">
+              <h1 className="type-monumental text-ink">The Catalogue</h1>
+            </MaskReveal>
+            <FadeUp delay={0.08}>
+              <p className="type-body mt-5 max-w-[54ch] text-ink-muted">
+                Browse Casual Shirts, Cotton Trousers, and Denim. JOG garments are available to experience in person across our four Tamil Nadu stores.
               </p>
-            </div>
-            <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-              <button
-                type="button"
-                onClick={() => navigate('/collections')}
-                className="jog-btn-secondary inline-flex min-h-[44px] items-center px-6 text-[14px] font-medium"
+            </FadeUp>
+          </div>
+
+          <FadeUp delay={0.1} className="flex items-center gap-6">
+            <span className="font-sans text-[12px] font-semibold tabular-nums tracking-[0.12em] uppercase text-ink-muted">
+              {filteredProducts.length}{' '}
+              {filteredProducts.length === 1 ? 'Piece' : 'Pieces'}
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate('/collections')}
+              className="group jog-link-underline min-h-[44px] font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+            >
+              <span>Collections</span>
+              <ArrowRight className="jog-arrow-right h-4 w-4 text-[#FF4D0D]" />
+            </button>
+          </FadeUp>
+        </div>
+
+        {/* Category Filter Tabs + Search + Sort Controls */}
+        <div className="mt-6 flex flex-col justify-between gap-5 border-b border-line pb-4 lg:flex-row lg:items-center">
+          <div
+            className="jog-no-scrollbar flex items-center gap-6 overflow-x-auto sm:gap-8"
+            role="tablist"
+            aria-label="Filter garments by category"
+          >
+            {CORE_CATEGORIES.map((cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`relative min-h-[44px] shrink-0 whitespace-nowrap font-sans text-[12px] font-semibold tracking-[0.1em] uppercase transition-colors ${
+                    active ? 'text-ink' : 'text-ink-muted hover:text-[#C23500]'
+                  }`}
+                >
+                  {cat}
+                  {active && (
+                    <motion.span
+                      layoutId="catalogue-filter-orange"
+                      transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                      className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[#FF4D0D]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5">
+            <label className="flex items-center gap-2 text-[12px]">
+              <span className="font-sans font-semibold tracking-[0.1em] uppercase text-ink-muted">
+                Sort
+              </span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                aria-label="Sort garments"
+                className="h-10 border-b border-line bg-transparent pr-2 font-sans text-[13px] font-medium text-ink focus:border-[#FF4D0D] focus:outline-none"
               >
-                Explore Categories
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/admin')}
-                className="jog-btn-primary inline-flex min-h-[44px] items-center px-6 text-[14px] font-medium"
-              >
-                Admin Studio
-              </button>
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search styles or SKU..."
+                aria-label="Search garments by style or SKU"
+                className="h-10 w-full border-b border-line bg-transparent pr-8 pl-7 text-[14px] text-ink placeholder:text-ink-muted/65 focus:border-[#FF4D0D] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-0 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center text-ink-muted hover:text-ink"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
         </div>
-      ) : (
-        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProducts.map((product, idx) => (
-            <Reveal key={product.id} delayMs={Math.min(idx * 40, 200)}>
-              <article
-                onClick={() => {
-                  setActiveImageIndex(0);
-                  setSelectedColour(null);
-                  navigate(`/products/${product.slug}`);
-                }}
-                className="group flex h-full cursor-pointer flex-col"
-              >
-                <MediaFrame
-                  src={product.images[0]}
-                  alt={product.name}
-                  aspectClassName="aspect-[3/4]"
-                  imgClassName="object-top group-hover:scale-105"
-                  fallbackTitle={product.category}
-                />
-                <div className="mt-4 flex flex-1 flex-col">
-                  <div className="flex items-center justify-between gap-2 text-[12px] text-ink-muted">
-                    <span>{product.category}</span>
-                    {product.sku && <span className="tabular-nums">{product.sku}</span>}
-                  </div>
-                  <h2 className="type-product mt-1.5 text-ink group-hover:opacity-75">
-                    {product.name}
-                  </h2>
-                  {product.description && (
-                    <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-ink-muted">
-                      {product.description}
-                    </p>
-                  )}
-                  {(product.colours.length > 0 || product.sizes.length > 0) && (
-                    <div className="mt-auto flex items-center justify-between border-t border-line pt-3.5 text-[12px] text-ink-muted">
-                      <div className="flex items-center gap-1.5">
-                        {product.colours.map((c) => (
-                          <span
-                            key={c.name}
-                            title={c.name}
-                            className="h-3 w-3 rounded-full border border-black/15"
-                            style={{ backgroundColor: c.hex }}
+
+        {/* Borderless Editorial Product Grid */}
+        {filteredProducts.length === 0 ? (
+          <div className="mt-12 border border-line bg-paper p-8 sm:p-12">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <p className="type-label text-ink-muted">Catalogue Filter</p>
+                <h2 className="type-section mt-2 text-ink">
+                  {selectedCategory === 'All'
+                    ? 'No matching styles found.'
+                    : `No published ${selectedCategory} match your search.`}
+                </h2>
+                <p className="type-body mt-3 max-w-xl text-ink-muted">
+                  Reset your filters to browse the full wardrobe or contact our retail stores directly for availability.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('All');
+                    setSearchQuery('');
+                    setSortBy('featured');
+                  }}
+                  className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                >
+                  Reset Filters
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEnquiryModal({ enquiryType: 'General Enquiry' })}
+                  className="jog-btn-primary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                >
+                  Enquire
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 sm:gap-x-6 lg:gap-x-8 lg:gap-y-16">
+            {filteredProducts.map((product, idx) => {
+              const primary = product.images[0];
+              const secondary = product.images[1];
+              return (
+                <FadeUp key={product.id} delay={Math.min(idx * 0.035, 0.2)}>
+                  <article className="group flex h-full flex-col">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/products/${product.slug}`)}
+                      className="relative block w-full overflow-hidden bg-[#E4DFD5] text-left aspect-[3/4]"
+                      aria-label={`View ${product.name}`}
+                    >
+                      {primary ? (
+                        <>
+                          <img
+                            src={primary}
+                            alt={product.name}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className={`jog-editorial-photo h-full w-full object-cover transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] ${getProductFocusClass(
+                              product.category,
+                              false
+                            )} ${
+                              secondary
+                                ? 'group-hover:scale-[1.03] group-hover:opacity-0 group-focus-visible:opacity-0'
+                                : 'group-hover:scale-[1.04]'
+                            }`}
                           />
-                        ))}
+                          {secondary && (
+                            <img
+                              src={secondary}
+                              alt={`${product.name} alternate view`}
+                              loading="lazy"
+                              referrerPolicy="no-referrer"
+                              className={`jog-editorial-photo absolute inset-0 h-full w-full scale-[1.04] object-cover opacity-0 transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100 ${getProductFocusClass(
+                                product.category,
+                                true
+                              )}`}
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <MediaFrame
+                          alt={product.name}
+                          aspectClassName="aspect-[3/4]"
+                          fallbackTitle={product.category}
+                        />
+                      )}
+                    </button>
+
+                    <div className="mt-4 flex flex-1 flex-col">
+                      <div className="flex items-center justify-between gap-2 font-sans text-[11px] font-medium tracking-[0.1em] uppercase text-ink-muted">
+                        <span className="truncate">{product.category}</span>
+                        {product.sku && (
+                          <span className="hidden shrink-0 tabular-nums sm:inline">
+                            {product.sku}
+                          </span>
+                        )}
                       </div>
-                      {product.sizes.length > 0 && (
-                        <span className="tabular-nums">
-                          {product.sizes[0]}–{product.sizes[product.sizes.length - 1]}
-                        </span>
+                      <div className="mt-1.5 flex items-start justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/products/${product.slug}`)}
+                          className="text-left font-display text-[1.15rem] leading-snug text-ink transition-colors hover:text-[#C23500] sm:text-[1.3rem]"
+                        >
+                          {product.name}
+                        </button>
+                        <ArrowUpRight className="jog-arrow mt-1 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                      </div>
+                      {(product.colours.length > 0 || product.sizes.length > 0) && (
+                        <div className="mt-auto flex items-center justify-between pt-3 text-[11.5px] text-ink-muted">
+                          <div className="flex items-center gap-1.5">
+                            {product.colours.map((c) => (
+                              <span
+                                key={c.name}
+                                title={c.name}
+                                className="h-2.5 w-2.5 rounded-full border border-black/20"
+                                style={{ backgroundColor: c.hex }}
+                              />
+                            ))}
+                          </div>
+                          {product.sizes.length > 0 && (
+                            <span className="font-sans font-medium tabular-nums">
+                              {product.sizes[0]}–{product.sizes[product.sizes.length - 1]}
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
-                  )}
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      )}
+                  </article>
+                </FadeUp>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </main>
   );
 }

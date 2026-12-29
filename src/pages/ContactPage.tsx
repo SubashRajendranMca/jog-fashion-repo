@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Check, Loader2, Mail, MapPin, Phone } from 'lucide-react';
 import { useBrand } from '../context/BrandContext';
 import type { EnquiryType } from '../types/brand';
-import { Reveal } from '../components/Reveal';
 import { InstagramLink } from '../components/InstagramLink';
+import { FadeUp, MaskReveal } from '../components/motion/MotionPrimitives';
 
 const ENQUIRY_TYPES: EnquiryType[] = [
   'General Enquiry',
@@ -101,284 +101,314 @@ export function ContactPage() {
   };
 
   return (
-    <main className="mx-auto max-w-[1320px] px-5 pt-28 pb-20 sm:px-8 lg:px-12 lg:pt-32">
-      <Reveal>
-        <div className="max-w-2xl border-b border-line pb-8">
-          <p className="type-label text-ink-muted">Contact &amp; Enquiries</p>
-          <h1 className="type-page mt-2.5 text-ink">Get in Touch</h1>
-          <p className="type-body mt-4 text-ink-muted">
-            Reach out regarding Casual Shirts, Cotton Trousers, Denim, or visiting our physical stores across Tamil Nadu.
-          </p>
+    <main className="bg-canvas pt-[76px] text-ink">
+      <div className="mx-auto max-w-[1440px] px-5 pt-14 pb-24 sm:px-8 lg:px-14 lg:pt-20">
+        <div className="border-b border-line pb-10">
+          <FadeUp>
+            <p className="type-label text-ink-muted">Contact &amp; Enquiries</p>
+          </FadeUp>
+          <MaskReveal delay={0.04} className="mt-3">
+            <h1 className="type-monumental text-ink">Get in Touch</h1>
+          </MaskReveal>
+          <FadeUp delay={0.08}>
+            <p className="type-body mt-5 max-w-[56ch] text-ink-muted">
+              Reach out regarding Casual Shirts, Cotton Trousers, Denim, or visiting our four physical stores across Tamil Nadu.
+            </p>
+          </FadeUp>
         </div>
-      </Reveal>
 
-      <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12">
-        <Reveal className="space-y-8 lg:col-span-4">
-          <div>
-            <h2 className="type-product text-ink">Our Stores</h2>
-            <ul className="mt-4 space-y-3.5 text-[14px] text-ink-muted">
-              {stores.map((store) => (
-                <li key={store.id} className="flex items-start gap-2.5">
-                  <MapPin className="mt-1 h-4 w-4 shrink-0 text-ink-muted" />
-                  <div>
-                    <p className="font-medium text-ink">{store.name}</p>
-                    <p className="text-[13px] leading-relaxed">{store.address}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {(content.contactPhone || content.contactEmail) && (
-              <dl className="mt-5 space-y-2.5 border-t border-line pt-4 text-[14px]">
-                {content.contactPhone && (
-                  <div className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 text-ink-muted" />
-                    <dd className="tabular-nums text-ink">{content.contactPhone}</dd>
-                  </div>
-                )}
-                {content.contactEmail && (
-                  <div className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4 text-ink-muted" />
-                    <dd>
-                      <a
-                        href={`mailto:${content.contactEmail}`}
-                        className="text-ink underline underline-offset-4"
-                      >
-                        {content.contactEmail}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            )}
-          </div>
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Deep Black Store Directory Rail */}
+          <FadeUp className="space-y-8 bg-[#141412] p-8 text-[#FBF9F4] sm:p-10 lg:col-span-4">
+            <div>
+              <p className="type-label text-[#FF4D0D]">Physical Retail</p>
+              <h2 className="type-section mt-2 text-[#FBF9F4]">Our Stores</h2>
+              <ul className="mt-6 space-y-5 divide-y divide-[#FBF9F4]/12 text-[13.5px]">
+                {stores.map((store) => (
+                  <li key={store.id} className="flex items-start gap-3 pt-4 first:pt-0">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                    <div>
+                      <p className="font-display text-[1.12rem] text-[#FBF9F4]">
+                        {store.name}
+                      </p>
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-[#C9BFB0]">
+                        {store.address}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
 
-          <div className="border-t border-line pt-6">
-            <h3 className="type-product text-ink">Instagram</h3>
-            <p className="mt-2 mb-4 text-[14px] text-ink-muted">
-              Follow the official JOG – John O&apos; Groats page.
-            </p>
-            <InstagramLink showUsername />
-          </div>
-
-          <div className="border-t border-line pt-6">
-            <h3 className="text-[14px] font-semibold text-ink">Data Transparency</h3>
-            <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
-              Details submitted here are used solely to respond to your enquiry.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('/privacy')}
-              className="mt-2 text-[13px] font-medium text-ink underline underline-offset-4"
-            >
-              Privacy Policy
-            </button>
-          </div>
-        </Reveal>
-
-        <Reveal delayMs={60} className="lg:col-span-8">
-          {submittedRef ? (
-            <div className="border border-line bg-paper p-8 sm:p-10">
-              <div className="inline-flex h-11 w-11 items-center justify-center bg-ink text-canvas">
-                <Check className="h-5 w-5" />
-              </div>
-              <h2 className="type-section mt-5 text-ink">
-                Thank you for contacting JOG.
-              </h2>
-              <p className="type-body mt-3 max-w-lg text-ink-muted">
-                Your enquiry has been recorded under reference{' '}
-                <span className="font-medium tabular-nums text-ink">{submittedRef}</span>{' '}
-                {supabaseConnected
-                  ? 'and submitted to our team.'
-                  : 'in local preview storage (connect Supabase to enable live sync).'}
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSubmittedRef(null)}
-                  className="jog-btn-primary px-6 py-3 text-[14px] font-medium"
-                >
-                  Send Another Enquiry
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/collections')}
-                  className="jog-btn-secondary px-6 py-3 text-[14px] font-medium"
-                >
-                  Explore Collections
-                </button>
-              </div>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="border border-line bg-paper p-6 sm:p-9"
-              noValidate
-            >
-              {error && (
-                <div
-                  className="mb-6 border border-[#7a3531] bg-[#faf2f1] px-4 py-3 text-[13px] text-[#692723]"
-                  role="alert"
-                >
-                  {error}
-                </div>
+              {(content.contactPhone || content.contactEmail) && (
+                <dl className="mt-7 space-y-3 border-t border-[#FBF9F4]/15 pt-5 text-[13.5px]">
+                  {content.contactPhone && (
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 text-[#FF4D0D]" />
+                      <dd className="tabular-nums text-[#FBF9F4]">
+                        {content.contactPhone}
+                      </dd>
+                    </div>
+                  )}
+                  {content.contactEmail && (
+                    <div className="flex items-center gap-3">
+                      <Mail className="h-4 w-4 text-[#FF4D0D]" />
+                      <dd>
+                        <a
+                          href={`mailto:${content.contactEmail}`}
+                          className="text-[#FBF9F4] underline underline-offset-4 hover:text-[#FF4D0D]"
+                        >
+                          {content.contactEmail}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
               )}
+            </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="enq-mobile" className="block text-[13px] font-medium text-ink">
-                    Mobile Number *
-                  </label>
-                  <input
-                    id="enq-mobile"
-                    type="tel"
-                    required
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="mt-1.5 h-11 w-full border border-line bg-canvas/50 px-3.5 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none"
-                  />
+            <div className="border-t border-[#FBF9F4]/15 pt-6">
+              <p className="type-label text-[#FF4D0D]">Social</p>
+              <p className="mt-2 mb-4 text-[13px] text-[#C9BFB0]">
+                Follow the official JOG – John O&apos; Groats page.
+              </p>
+              <InstagramLink variant="light" showUsername />
+            </div>
+
+            <div className="border-t border-[#FBF9F4]/15 pt-6">
+              <p className="text-[12.5px] leading-relaxed text-[#8B867D]">
+                Details submitted here are used solely to respond to your enquiry.{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate('/privacy')}
+                  className="text-[#FBF9F4] underline underline-offset-4 hover:text-[#FF4D0D]"
+                >
+                  Privacy Policy
+                </button>
+              </p>
+            </div>
+          </FadeUp>
+
+          {/* Enquiry Form */}
+          <FadeUp delay={0.06} className="lg:col-span-8">
+            {submittedRef ? (
+              <div className="border border-line bg-paper p-9 sm:p-12">
+                <div className="inline-flex h-12 w-12 items-center justify-center bg-[#141412] text-[#FF4D0D]">
+                  <Check className="h-5 w-5" />
                 </div>
-
-                <div>
-                  <label htmlFor="enq-email" className="block text-[13px] font-medium text-ink">
-                    Email Address <span className="font-normal text-ink-muted">(optional)</span>
-                  </label>
-                  <input
-                    id="enq-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="mt-1.5 h-11 w-full border border-line bg-canvas/50 px-3.5 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="enq-name" className="block text-[13px] font-medium text-ink">
-                    Full Name <span className="font-normal text-ink-muted">(optional)</span>
-                  </label>
-                  <input
-                    id="enq-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your full name"
-                    className="mt-1.5 h-11 w-full border border-line bg-canvas/50 px-3.5 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="enq-city" className="block text-[13px] font-medium text-ink">
-                    City
-                  </label>
-                  <input
-                    id="enq-city"
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Sankagiri, Komarapalayam"
-                    className="mt-1.5 h-11 w-full border border-line bg-canvas/50 px-3.5 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="enq-type" className="block text-[13px] font-medium text-ink">
-                    Enquiry Type *
-                  </label>
-                  <select
-                    id="enq-type"
-                    value={enquiryType}
-                    onChange={(e) => setEnquiryType(e.target.value as EnquiryType)}
-                    className="mt-1.5 h-11 w-full border border-line bg-canvas/50 px-3.5 text-[15px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
-                  >
-                    {ENQUIRY_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="enq-ref" className="block text-[13px] font-medium text-ink">
-                    Product Reference (optional)
-                  </label>
-                  <input
-                    id="enq-ref"
-                    type="text"
-                    value={productRef}
-                    onChange={(e) => setProductRef(e.target.value)}
-                    placeholder="Optional reference"
-                    className="mt-1.5 h-11 w-full border border-line bg-canvas/50 px-3.5 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-5">
-                <label htmlFor="enq-subject" className="block text-[13px] font-medium text-ink">
-                  Subject <span className="font-normal text-ink-muted">(optional)</span>
-                </label>
-                <input
-                  id="enq-subject"
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="How can we assist you?"
-                  className="mt-1.5 h-11 w-full border border-line bg-canvas/50 px-3.5 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none"
-                />
-              </div>
-
-              <div className="mt-5">
-                <label htmlFor="enq-message" className="block text-[13px] font-medium text-ink">
-                  Query / Message *
-                </label>
-                <textarea
-                  id="enq-message"
-                  required
-                  rows={5}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Write your enquiry regarding Casual Shirts, Cotton Trousers, Denim, or visiting a JOG store."
-                  className="mt-1.5 w-full border border-line bg-canvas/50 p-3.5 text-[15px] leading-relaxed text-ink placeholder:text-ink-muted/60 focus:border-ink focus:bg-paper focus:outline-none"
-                />
-              </div>
-
-              <div className="mt-5 flex items-start gap-3">
-                <input
-                  id="enq-consent"
-                  type="checkbox"
-                  checked={consentAccepted}
-                  onChange={(e) => setConsentAccepted(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-ink"
-                />
-                <label htmlFor="enq-consent" className="text-[13px] leading-relaxed text-ink-muted">
-                  I consent to JOG – John O&apos; Groats storing my submitted contact details solely to respond to this enquiry under the{' '}
+                <h2 className="type-page mt-6 text-ink">
+                  Thank you for contacting JOG.
+                </h2>
+                <p className="type-body mt-3 max-w-lg text-ink-muted">
+                  Your enquiry has been recorded under reference{' '}
+                  <span className="font-mono font-semibold tabular-nums text-ink">
+                    {submittedRef}
+                  </span>{' '}
+                  {supabaseConnected
+                    ? 'and submitted to our store team.'
+                    : 'in local preview storage (connect Supabase to enable live sync).'}
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3.5">
                   <button
                     type="button"
-                    onClick={() => navigate('/privacy')}
-                    className="text-ink underline underline-offset-2"
+                    onClick={() => setSubmittedRef(null)}
+                    className="jog-btn-primary inline-flex min-h-[48px] items-center px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
                   >
-                    Privacy Policy
+                    Send Another Enquiry
                   </button>
-                  .
-                </label>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/collections')}
+                    className="jog-btn-secondary inline-flex min-h-[48px] items-center px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                  >
+                    Explore Collections
+                  </button>
+                </div>
               </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                className="border border-line bg-paper p-7 sm:p-11"
+                noValidate
+              >
+                {error && (
+                  <div
+                    className="mb-7 border border-[#C23500]/40 bg-[#FF4D0D]/8 px-4 py-3 text-[13.5px] font-medium text-[#9A2804]"
+                    role="alert"
+                  >
+                    {error}
+                  </div>
+                )}
 
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
-                <span className="text-[12px] text-ink-muted">
-                  Fields marked * are required
-                </span>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="jog-btn-primary min-h-[46px] px-8 text-[14px] font-medium disabled:opacity-60"
-                >
-                  {submitting ? 'Submitting...' : 'Submit Enquiry'}
-                </button>
-              </div>
-            </form>
-          )}
-        </Reveal>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="enq-mobile" className="type-label text-ink-muted">
+                      Mobile Number <span className="text-[#C23500]">*</span>
+                    </label>
+                    <input
+                      id="enq-mobile"
+                      type="tel"
+                      required
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="mt-2 h-11 w-full border-b border-line bg-transparent px-0 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-[#FF4D0D] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="enq-email" className="type-label text-ink-muted">
+                      Email Address (Optional)
+                    </label>
+                    <input
+                      id="enq-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="mt-2 h-11 w-full border-b border-line bg-transparent px-0 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-[#FF4D0D] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="enq-name" className="type-label text-ink-muted">
+                      Full Name (Optional)
+                    </label>
+                    <input
+                      id="enq-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your full name"
+                      className="mt-2 h-11 w-full border-b border-line bg-transparent px-0 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-[#FF4D0D] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="enq-city" className="type-label text-ink-muted">
+                      City / Preferred Store
+                    </label>
+                    <input
+                      id="enq-city"
+                      type="text"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="e.g. Sankagiri, Komarapalayam"
+                      className="mt-2 h-11 w-full border-b border-line bg-transparent px-0 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-[#FF4D0D] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="enq-type" className="type-label text-ink-muted">
+                      Enquiry Type <span className="text-[#C23500]">*</span>
+                    </label>
+                    <select
+                      id="enq-type"
+                      value={enquiryType}
+                      onChange={(e) => setEnquiryType(e.target.value as EnquiryType)}
+                      className="mt-2 h-11 w-full border-b border-line bg-transparent px-0 text-[15px] text-ink focus:border-[#FF4D0D] focus:outline-none"
+                    >
+                      {ENQUIRY_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="enq-ref" className="type-label text-ink-muted">
+                      Product Reference (Optional)
+                    </label>
+                    <input
+                      id="enq-ref"
+                      type="text"
+                      value={productRef}
+                      onChange={(e) => setProductRef(e.target.value)}
+                      placeholder="Optional garment SKU"
+                      className="mt-2 h-11 w-full border-b border-line bg-transparent px-0 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-[#FF4D0D] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <label htmlFor="enq-subject" className="type-label text-ink-muted">
+                    Subject (Optional)
+                  </label>
+                  <input
+                    id="enq-subject"
+                    type="text"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="How can we assist you?"
+                    className="mt-2 h-11 w-full border-b border-line bg-transparent px-0 text-[15px] text-ink placeholder:text-ink-muted/60 focus:border-[#FF4D0D] focus:outline-none"
+                  />
+                </div>
+
+                <div className="mt-6">
+                  <label htmlFor="enq-message" className="type-label text-ink-muted">
+                    Query / Message <span className="text-[#C23500]">*</span>
+                  </label>
+                  <textarea
+                    id="enq-message"
+                    required
+                    rows={5}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Write your enquiry regarding Casual Shirts, Cotton Trousers, Denim, or visiting a JOG store."
+                    className="mt-2.5 w-full resize-none border border-line bg-canvas p-4 text-[15px] leading-relaxed text-ink placeholder:text-ink-muted/60 focus:border-[#FF4D0D] focus:bg-paper focus:outline-none"
+                  />
+                </div>
+
+                <div className="mt-6 flex items-start gap-3">
+                  <input
+                    id="enq-consent"
+                    type="checkbox"
+                    checked={consentAccepted}
+                    onChange={(e) => setConsentAccepted(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-[#FF4D0D]"
+                  />
+                  <label
+                    htmlFor="enq-consent"
+                    className="text-[13px] leading-relaxed text-ink-muted"
+                  >
+                    I consent to JOG – John O&apos; Groats storing my submitted contact details solely to respond to this enquiry under the{' '}
+                    <button
+                      type="button"
+                      onClick={() => navigate('/privacy')}
+                      className="font-medium text-ink underline underline-offset-4 hover:text-[#C23500]"
+                    >
+                      Privacy Policy
+                    </button>
+                    .
+                  </label>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+                  <span className="font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-ink-muted">
+                    Fields marked * are required
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="group jog-btn-primary inline-flex min-h-[50px] items-center gap-3 px-8 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase disabled:opacity-60"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Submitting</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Submit Enquiry</span>
+                        <ArrowRight className="jog-arrow-right h-4 w-4 text-[#FF4D0D] group-hover:text-[#FBF9F4]" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
+          </FadeUp>
+        </div>
       </div>
     </main>
   );

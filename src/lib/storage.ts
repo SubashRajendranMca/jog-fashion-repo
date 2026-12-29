@@ -11,6 +11,10 @@ function hasLegacyGeoCopy(text?: string): boolean {
   return /london|british/i.test(text);
 }
 
+function normalizeTownSpelling(text: string): string {
+  return text.replace(/Idappadi/g, 'Edappadi').replace(/idappadi/g, 'edappadi');
+}
+
 function migrateLegacyStore(store: StoreLocation): StoreLocation {
   const seedMatch = INITIAL_BRAND_STATE.stores.find((s) => s.id === store.id);
   const existingImages = Array.isArray(store.images) ? store.images.filter(Boolean) : [];
@@ -31,6 +35,11 @@ function migrateLegacyStore(store: StoreLocation): StoreLocation {
   }
   return {
     ...store,
+    name: normalizeTownSpelling(store.name),
+    locality: normalizeTownSpelling(store.locality),
+    address: normalizeTownSpelling(store.address),
+    mapsUrl: normalizeTownSpelling(store.mapsUrl),
+    description: store.description ? normalizeTownSpelling(store.description) : store.description,
     images: nextImages,
   };
 }
@@ -101,16 +110,23 @@ export function loadBrandState(): BrandState {
                   const seedSlide =
                     INITIAL_BRAND_STATE.content.heroSlides[idx] ??
                     INITIAL_BRAND_STATE.content.heroSlides[0];
+                  const isOldBundledHero =
+                    !slide.image ||
+                    /jog_hero_campaign|jog_shirts_editorial|jog_store_interior/.test(
+                      slide.image
+                    );
                   return {
                     ...slide,
-                    image: slide.image || seedSlide.image,
-                    eyebrow: hasLegacyGeoCopy(slide.eyebrow) ? seedSlide.eyebrow : slide.eyebrow,
-                    headline: hasLegacyGeoCopy(slide.headline)
-                      ? seedSlide.headline
-                      : slide.headline,
-                    statement: hasLegacyGeoCopy(slide.statement)
-                      ? seedSlide.statement
-                      : slide.statement,
+                    image: isOldBundledHero ? seedSlide.image : slide.image,
+                    eyebrow: normalizeTownSpelling(
+                      hasLegacyGeoCopy(slide.eyebrow) ? seedSlide.eyebrow : slide.eyebrow
+                    ),
+                    headline: normalizeTownSpelling(
+                      hasLegacyGeoCopy(slide.headline) ? seedSlide.headline : slide.headline
+                    ),
+                    statement: normalizeTownSpelling(
+                      hasLegacyGeoCopy(slide.statement) ? seedSlide.statement : slide.statement
+                    ),
                   };
                 })
               : INITIAL_BRAND_STATE.content.heroSlides,
@@ -126,9 +142,10 @@ export function loadBrandState(): BrandState {
         Array.isArray(parsed.products) && parsed.products.length > 0
           ? parsed.products
           : INITIAL_BRAND_STATE.products,
-      collections: Array.isArray(parsed.collections)
-        ? parsed.collections.map(migrateLegacyCollection)
-        : INITIAL_BRAND_STATE.collections,
+      collections:
+        Array.isArray(parsed.collections) && parsed.collections.length > 0
+          ? parsed.collections.map(migrateLegacyCollection)
+          : INITIAL_BRAND_STATE.collections,
       stores: Array.isArray(parsed.stores)
         ? parsed.stores.map(migrateLegacyStore)
         : INITIAL_BRAND_STATE.stores,
@@ -144,7 +161,16 @@ export function loadBrandState(): BrandState {
         ? parsed.unassignedMedia
         : INITIAL_BRAND_STATE.unassignedMedia,
       content: cleanedContent,
-      theme: parsed.theme ? { ...DEFAULT_THEME, ...parsed.theme } : DEFAULT_THEME,
+      theme:
+        parsed.theme &&
+        parsed.theme.presetId !== 'ivory-editorial' &&
+        parsed.theme.presetId !== 'urban-editorial' &&
+        parsed.theme.presetId !== 'everyday-edit' &&
+        parsed.theme.presetId !== 'olive-sand' &&
+        parsed.theme.presetId !== 'pure-gallery' &&
+        parsed.theme.presetId !== 'midnight-noir'
+          ? { ...DEFAULT_THEME, ...parsed.theme }
+          : DEFAULT_THEME,
     };
   } catch {
     return INITIAL_BRAND_STATE;

@@ -26,17 +26,17 @@ export function InstagramLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className={`group inline-flex items-center gap-2.5 transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+      className={`group inline-flex min-h-[44px] items-center gap-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 ${
         variant === 'light'
-          ? 'text-white focus-visible:outline-white'
-          : 'text-ink focus-visible:outline-ink'
+          ? 'text-[#FBF9F4] hover:text-[#FF4D0D] focus-visible:outline-[#FF4D0D]'
+          : 'text-ink hover:text-[#C23500] focus-visible:outline-[#FF4D0D]'
       } ${className}`}
     >
       <span
-        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center border transition-colors duration-200 ${
+        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center border transition-colors duration-200 ${
           variant === 'light'
-            ? 'border-white/35 group-hover:border-white group-hover:bg-white group-hover:text-obsidian'
-            : 'border-ink/25 group-hover:border-ink group-hover:bg-ink group-hover:text-canvas'
+            ? 'border-[#FBF9F4]/30 group-hover:border-[#FF4D0D] group-hover:bg-[#FF4D0D] group-hover:text-[#141412]'
+            : 'border-line bg-paper group-hover:border-[#FF4D0D] group-hover:bg-[#FF4D0D] group-hover:text-[#141412]'
         }`}
       >
         <svg
@@ -55,7 +55,7 @@ export function InstagramLink({
         </svg>
       </span>
       {showUsername && (
-        <span className="text-xs font-medium tracking-[0.06em]">
+        <span className="font-sans text-[12px] font-semibold tracking-[0.06em]">
           @{socialHandle}
         </span>
       )}

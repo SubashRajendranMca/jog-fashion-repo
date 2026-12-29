@@ -58,6 +58,13 @@ interface ToastMessage {
   tone: 'neutral' | 'error';
 }
 
+export interface EnquiryModalDefaults {
+  subject?: string;
+  productRef?: string;
+  enquiryType?: string;
+  message?: string;
+}
+
 interface BrandContextValue {
   state: BrandState;
   route: RouteMatch;
@@ -65,6 +72,11 @@ interface BrandContextValue {
   toast: ToastMessage | null;
   dismissToast: () => void;
   showNotice: (text: string, tone?: 'neutral' | 'error') => void;
+  // Global enquiry popup
+  enquiryModalOpen: boolean;
+  enquiryModalDefaults: EnquiryModalDefaults;
+  openEnquiryModal: (defaults?: EnquiryModalDefaults) => void;
+  closeEnquiryModal: () => void;
   // Enquiry actions
   submitEnquiry: (
     payload: Omit<VisitorEnquiry, 'id' | 'status' | 'createdAt'>
@@ -128,6 +140,17 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   const [catalogError, setCatalogError] = useState<string | null>(null);
   // In-memory only flag for disconnected local sandbox (never persisted in localStorage/sessionStorage)
   const [isLocalSandbox, setIsLocalSandbox] = useState<boolean>(false);
+  const [enquiryModalOpen, setEnquiryModalOpen] = useState<boolean>(false);
+  const [enquiryModalDefaults, setEnquiryModalDefaults] = useState<EnquiryModalDefaults>({});
+
+  const openEnquiryModal = useCallback((defaults: EnquiryModalDefaults = {}) => {
+    setEnquiryModalDefaults(defaults);
+    setEnquiryModalOpen(true);
+  }, []);
+
+  const closeEnquiryModal = useCallback(() => {
+    setEnquiryModalOpen(false);
+  }, []);
 
   const showNotice = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
     setToast({ id: String(Date.now()), text, tone });
@@ -212,8 +235,14 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         const remote = await fetchSupabaseCatalog(includeHidden);
         persist((prev) => ({
           ...prev,
-          collections: remote.collections,
-          products: remote.products,
+          collections:
+            includeHidden || remote.collections.length > 0
+              ? remote.collections
+              : prev.collections,
+          products:
+            includeHidden || remote.products.length > 0
+              ? remote.products
+              : prev.products,
         }));
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Could not sync catalog from Supabase.';
@@ -785,6 +814,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       toast,
       dismissToast,
       showNotice,
+      enquiryModalOpen,
+      enquiryModalDefaults,
+      openEnquiryModal,
+      closeEnquiryModal,
       submitEnquiry,
       updateEnquiryStatus,
       deleteEnquiry,
@@ -827,6 +860,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       toast,
       dismissToast,
       showNotice,
+      enquiryModalOpen,
+      enquiryModalDefaults,
+      openEnquiryModal,
+      closeEnquiryModal,
       submitEnquiry,
       updateEnquiryStatus,
       deleteEnquiry,

@@ -74,7 +74,12 @@ function guessTarget(filename: string): string {
   ) {
     return 'store-02';
   }
-  if (lower.includes('idappadi') || lower.includes('store3') || lower.includes('store-03')) {
+  if (
+    lower.includes('edappadi') ||
+    lower.includes('idappadi') ||
+    lower.includes('store3') ||
+    lower.includes('store-03')
+  ) {
     return 'store-03';
   }
   if (lower.includes('sathyamangalam') || lower.includes('store4') || lower.includes('store-04')) {
@@ -560,7 +565,7 @@ export function ZipMediaImporter() {
                     <option value="col-denim">Denim</option>
                     <option value="store-01">Store 01 — Komarapalayam</option>
                     <option value="store-02">Store 02 — Sankagiri</option>
-                    <option value="store-03">Store 03 — Idappadi</option>
+                    <option value="store-03">Store 03 — Edappadi</option>
                     <option value="store-04">Store 04 — Sathyamangalam</option>
                   </select>
                   <button

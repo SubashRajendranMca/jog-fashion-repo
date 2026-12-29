@@ -1,0 +1,1116 @@
+Act as an award-winning creative director, senior fashion brand designer,
+expert UI/UX designer, motion designer and senior frontend engineer.
+
+You are responsible for completely redesigning and rebuilding the
+existing frontend experience of my men's fashion website.
+
+PROJECT NAME: JOG — John O' Groats
+BUSINESS: Men's fashion and clothing brand
+LOCATION: Tamil Nadu, India
+WEBSITE TYPE: Static fashion catalogue and physical retail discovery website
+AUDIENCE: Gen Z, college students, young professionals and adult men.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+01. PRIMARY OBJECTIVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Completely transform my existing website into a premium, contemporary,
+visually distinctive, highly interactive men's fashion experience.
+
+The website should feel like it was designed and developed by a
+professional independent fashion design studio.
+
+It should communicate:
+
+- Confidence
+- Youthfulness
+- Modern masculinity
+- Fashion awareness
+- Everyday versatility
+- Premium quality
+- Contemporary Indian fashion
+- Strong brand personality
+
+Customers should immediately feel interested in exploring the clothing,
+discovering new styles and visiting our physical stores.
+
+Create a memorable visual identity that makes JOG recognisable.
+
+The website should be visually impressive while remaining intuitive,
+fast, accessible and commercially useful.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+02. CRITICAL CONTENT PRESERVATION RULE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This is a COMPLETE VISUAL REDESIGN of my existing website.
+
+Preserve ALL existing website content, business information,
+functionality and user journeys.
+
+Before modifying anything:
+
+1. Inspect the complete existing project.
+2. Understand the current technology stack.
+3. Identify every route, page and reusable component.
+4. Identify all existing content and data sources.
+5. Identify all existing images and brand assets.
+6. Identify all forms, navigation links and integrations.
+7. Identify every existing interaction and feature.
+8. Create an internal content inventory.
+9. Use that inventory to verify content preservation after rebuilding.
+
+Preserve exactly:
+
+- Existing brand name
+- JOG — John O' Groats identity
+- Existing brand logo assets
+- Existing headings and descriptions
+- Existing hero content
+- Existing product information
+- Existing product categories
+- Existing collections
+- Existing catalogue data
+- Existing about content
+- Existing store information
+- Existing contact information
+- Existing telephone numbers
+- Existing WhatsApp integrations
+- Existing map links
+- Existing enquiry functionality
+- Existing account functionality, if present
+- Existing routes and URLs
+- Existing footer information
+- Existing SEO metadata
+- Existing business logic
+- Existing image assets and their original meaning
+
+Preserve the original written content verbatim.
+
+You may reorganise the presentation, placement, hierarchy,
+composition and formatting of the existing content.
+
+Do not retain the existing visual design simply because it already exists.
+
+You have complete creative freedom to redesign:
+
+- Layouts
+- Typography
+- Colours
+- Navigation presentation
+- Components
+- Section compositions
+- Image positioning
+- Image cropping
+- Spacing
+- Buttons
+- Animation
+- Interaction patterns
+- Visual hierarchy
+
+Do not permanently delete original content or assets.
+
+Do not invent products, descriptions, discounts, reviews, statistics,
+prices, store addresses, offers or business claims.
+
+Do not introduce shopping carts, checkout, payment gateways, wishlists,
+fake shopping features or authentication if they do not already exist.
+
+This website primarily helps customers discover our fashion collections,
+make enquiries and visit our physical stores.
+
+Maintain that business objective.
+
+Do not turn this website into an unrelated e-commerce application.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+03. CREATIVE DESIGN DIRECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The selected design direction is:
+
+MODERN URBAN EDITORIAL
+
+Combine:
+
+40% Modern Minimalism
+35% Urban Streetwear
+25% Contemporary Fashion Editorial
+
+Take creative inspiration from:
+
+- Zara for editorial compositions
+- Snitch for contemporary Indian menswear
+- Bonkers Corner for youthful personality
+- Uniqlo for usability and product discovery
+- Represent for premium streetwear
+- COS for refined minimalism
+- Fear of God Essentials for restrained branding
+
+Create an original identity for JOG.
+
+Do not directly clone any existing brand or website.
+
+The design must balance youthful streetwear energy with mature,
+everyday menswear.
+
+Remember that our actual collections include:
+
+- Casual Shirts
+- Cotton Trousers
+- Denim
+- All other categories already available in the project
+
+Do not make the entire website look like a skateboard, hip-hop,
+luxury tailoring or oversized T-shirt brand.
+
+The visual identity must accommodate both casual and smart-casual
+menswear.
+
+Create an aspirational fashion experience that is still approachable
+for customers shopping at physical retail stores in Tamil Nadu.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+04. DESIGN SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Establish a consistent, reusable design system.
+
+COLOUR PALETTE
+
+Primary background: #F8F7F4
+Secondary background: #FFFFFF
+Primary text: #151515
+Secondary text: #565656
+Brand accent: #FF5018
+Soft grey: #EAEAEA
+Muted olive: #737B62
+Sand beige: #D5C5B2
+Dark section background: #111111
+
+Use approximately:
+
+70% light neutral surfaces
+20% dark typography and contrasting sections
+10% accent colours
+
+Use electric orange strategically for:
+
+- Primary interactions
+- Selected states
+- Small editorial details
+- Directional arrows
+- Focus indicators
+- Brand highlights
+
+Avoid making every button and section orange.
+
+Use accessible foreground colours on orange backgrounds.
+Use darker orange variants where necessary for text contrast.
+
+TYPOGRAPHY
+
+Primary display font:
+Anton
+
+Secondary heading font:
+Space Grotesk
+
+Body and navigation:
+DM Sans
+
+Optional editorial accent:
+Instrument Serif Italic
+
+Use the editorial serif very sparingly.
+
+Avoid wide letter spacing throughout the entire website.
+
+Create strong differences between display headings, section titles,
+body text, captions and navigation labels.
+
+Suggested responsive typography:
+
+Hero heading:
+Desktop 80–144px
+Mobile 44–68px
+
+Section heading:
+Desktop 44–80px
+Mobile 32–46px
+
+Body:
+Desktop 16–18px
+Mobile 16px
+
+Navigation:
+14–16px
+
+Use CSS clamp() for responsive typography.
+
+Adjust typography to accommodate the actual existing content.
+Never allow headings to overflow or become unreadable.
+
+SPACING AND LAYOUT
+
+Use a consistent 8px spacing system.
+
+Desktop:
+12-column grid
+4–6vw horizontal margins
+80–128px major section spacing
+
+Tablet:
+8-column grid
+32–48px horizontal margins
+
+Mobile:
+4-column grid
+16–24px horizontal margins
+48–72px section spacing
+
+Use full-bleed photography where appropriate.
+
+Combine structured grids with intentional asymmetry.
+
+Avoid excessive empty vertical space that delays product discovery.
+
+COMPONENT STYLE
+
+- Sharp or subtly rounded corners, 0–6px
+- Thin intentional borders
+- Minimal shadows
+- Strong typography
+- Clean line icons
+- Consistent icon stroke widths
+- Large accessible touch targets
+- Clearly differentiated primary and secondary actions
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+05. NAVIGATION EXPERIENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Completely redesign the existing navigation.
+
+Create a compact premium fashion navigation bar.
+
+Desktop layout:
+
+Left:
+Existing JOG brand identity.
+
+Centre:
+All existing navigation links, including Collections, Catalogue,
+About, Stores and Contact.
+
+Right:
+Existing account functionality, if present, and Enquire action.
+
+Use a clean light background with dark typography.
+
+The navigation should:
+
+- Remain accessible while scrolling.
+- Become slightly more compact after scrolling.
+- Include subtle active-page indicators.
+- Use animated underline interactions.
+- Include refined directional arrow animations.
+- Avoid obscuring page headings.
+- Maintain sufficient contrast over imagery.
+
+Use proper scroll-padding-top and scroll-margin-top.
+
+If collection navigation contains multiple categories, create an
+elegant editorial dropdown or mega menu using existing categories
+and images.
+
+Mobile navigation:
+
+- Compact header
+- Clearly visible JOG identity
+- Accessible hamburger menu
+- Full-screen or near-full-screen navigation panel
+- Staggered menu link entrances
+- Visible enquiry action
+- Easy access to physical stores
+- Correct focus management
+- Body scroll locking only while the menu is open
+
+Remove any public-facing design-preview controls, such as a floating
+theme editor, if they belong to the application.
+
+Preserve actual functional theme preferences if they are genuine
+existing user features.
+
+Do not recreate Google AI Studio's preview toolbar inside the website.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+06. HOMEPAGE HERO SECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The homepage hero must create a strong fashion campaign impression
+within the first few seconds.
+
+Completely replace the current dark luxury hero presentation.
+
+Use a bright, contemporary, photography-first composition.
+
+Create a distinctive editorial hero using the existing campaign
+images, headlines, descriptions and actions.
+
+Suggested visual composition:
+
+- Large fashion photography
+- Oversized contemporary headline
+- Strong visual alignment
+- Small category identifier
+- Clear primary action
+- Secondary enquiry action
+- Minimal slide navigation
+- Subtle orange accent
+- Editorial image framing
+
+Consider using an asymmetric split composition with a warm white
+typographic area and a large fashion image.
+
+Allow campaign slides to use different compositions while keeping
+the design system consistent.
+
+Avoid placing large amounts of text over faces or garments.
+
+Avoid excessively dark full-image overlays.
+
+Make the actual clothing clearly visible.
+
+Preserve the existing hero wording, including headings such as:
+
+"Everyday Style. Refined Details."
+
+Use creative typography and line breaks to make existing content
+look contemporary without rewriting it.
+
+Hero interactions:
+
+- Smooth campaign transitions
+- Direction-aware image reveals
+- Subtle image scaling
+- Staggered headline entrance
+- Animated slide progress
+- Previous and next controls
+- Touch swipe support
+- Keyboard navigation
+- Pause control if autoplay is enabled
+
+Ensure slide transitions do not cause layout shifts.
+
+Keep the hero useful even when animations are disabled.
+
+Avoid a hero so tall that users cannot discover the next section.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+07. COLLECTION DISCOVERY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Make collection discovery one of the most visually attractive
+experiences on the website.
+
+Use the actual existing fashion categories.
+
+Design category sections with:
+
+- Large portrait photography
+- Editorial category typography
+- Intentional asymmetric layouts
+- Clear product visibility
+- Minimal text
+- Strong directional arrows
+- Borderless image compositions
+
+Consider a large featured category alongside two smaller photographic
+categories.
+
+Avoid three identical generic cards with icons and paragraphs.
+
+Interactions:
+
+- Subtle image zoom on hover
+- Animated directional arrow
+- Category title movement of a few pixels
+- Alternative image reveal when genuine secondary images exist
+- Smooth navigation into the collection
+- Clear touch-friendly actions on mobile
+
+Make every category easy to discover without depending on hover.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+08. CATALOGUE AND PRODUCT PRESENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Redesign all existing catalogue and collection pages.
+
+Create a clean fashion browsing experience inspired by premium
+contemporary clothing stores.
+
+Use:
+
+- Consistent product image proportions
+- Neutral photographic backgrounds
+- Clean product information
+- Strong alignment
+- Clear category navigation
+- Generous breathing room
+- Useful filtering where supported by existing data
+
+Suggested product grids:
+
+Desktop: 3–4 columns
+Tablet: 2–3 columns
+Mobile: 2 columns where readable
+
+Product interactions:
+
+- Smooth secondary image crossfade if available
+- Gentle image zoom
+- Animated enquiry action
+- Clear keyboard focus states
+- Smooth filter updates
+- Persistent browsing position when returning from detail pages
+
+Avoid introducing fake prices, ratings, stock information,
+bestseller badges or discount labels.
+
+Preserve the existing enquiry-based product journey.
+
+If an existing product detail page exists, redesign it with:
+
+- Large image gallery
+- Clear image navigation
+- Appropriate image zoom
+- Existing product specifications
+- Existing descriptions
+- Existing enquiry functionality
+- Existing related collections
+
+Keep the clothing as the primary visual focus.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+09. BRAND STORY AND ABOUT SECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Transform the existing text-heavy About section into an editorial
+fashion brand story.
+
+Preserve every original paragraph and heading.
+
+Use the existing title:
+
+"Modern Menswear. Timeless Character."
+
+Present it through:
+
+- Bold modern display typography
+- Carefully controlled line lengths
+- Asymmetric image placement
+- Editorial whitespace
+- Fabric and garment photography
+- Small orange graphic details
+- Delicate separators
+- Strong reading hierarchy
+
+Break large blocks of content into visually digestible arrangements
+without removing or rewriting any sentences.
+
+Use the existing imagery to communicate material quality,
+craftsmanship and everyday versatility.
+
+Create restrained scroll-triggered image reveals.
+
+Avoid large dark sections containing multiple paragraphs of
+low-contrast grey text.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. PHYSICAL STORE EXPERIENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Physical store discovery is a major conversion objective.
+
+Create a memorable, convenient and interactive store section.
+
+Preserve all existing store data, including:
+
+- JOG Komarapalayam
+- JOG Sankagiri
+- JOG Idappadi
+- JOG Sathyamangalam
+- Any additional stores found in the project
+
+Preserve exact addresses, landmarks, districts, phone numbers,
+enquiry links and map URLs.
+
+Desktop experience:
+
+Create a large photographic area alongside a clean interactive
+store directory.
+
+Each store should have:
+
+- Clearly readable location name
+- District information
+- Existing address and landmark
+- Existing enquiry action
+- Existing map action
+- Clearly indicated selected state
+
+When users hover, focus or select a store, smoothly update the
+associated photograph if an authentic matching image exists.
+
+Do not associate an unrelated photograph with a specific store.
+
+Use a refined animated selection indicator and subtle image crossfade.
+
+Mobile experience:
+
+- Easy-to-scan store directory
+- Expandable store details
+- Large map and enquiry buttons
+- Touch-friendly controls
+- Minimal scrolling to reach essential information
+
+Avoid hiding important store information behind hover-only interactions.
+
+Make it effortless for customers to find and visit a nearby store.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. CONTACT AND ENQUIRY EXPERIENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Redesign every existing enquiry and contact interface.
+
+Maintain all current business logic and integrations.
+
+Create:
+
+- Clean form layouts
+- Persistent field labels
+- Clear input focus animations
+- Helpful validation messages
+- Proper loading and error states
+- Accessible submission controls
+- Mobile-friendly input fields
+- Clear confirmation feedback
+
+Maintain existing WhatsApp, telephone, email and external links.
+
+When supported by the existing functionality, preserve product
+and store context during an enquiry.
+
+Do not simulate successful form submissions.
+
+Do not introduce new backend requirements.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+12. FOOTER DESIGN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Create a distinctive closing brand experience.
+
+Use an intentional contrasting section with:
+
+- Oversized JOG typography
+- Existing brand identity
+- Existing navigation links
+- Existing collection links
+- Existing store information
+- Existing contact details
+- Existing social links
+- Existing legal information
+
+Use bold composition, refined spacing and understated interactions.
+
+Consider a subtle oversized wordmark reveal as the user reaches
+the footer.
+
+Keep every existing useful link accessible.
+
+Avoid a generic corporate four-column footer template.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+13. PREMIUM MOTION DESIGN SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Motion is an important part of this redesign.
+
+Create a consistent motion language across the website.
+
+Animations should feel responsive, intentional and physically natural.
+
+Use the existing animation library where appropriate.
+
+If necessary and compatible with the current stack, use:
+
+- GSAP
+- GSAP ScrollTrigger
+- Motion for React
+- Native CSS transitions
+- Intersection Observer
+- Lenis only if it provides a genuine improvement
+
+Avoid installing multiple libraries that perform the same task.
+
+Prefer CSS for simple interactions.
+
+MOTION TIMINGS
+
+Small hover interactions:
+150–250ms
+
+Buttons and navigation:
+200–300ms
+
+Image transitions:
+400–650ms
+
+Section entrances:
+500–800ms
+
+Campaign transitions:
+650–950ms
+
+Stagger:
+40–80ms between elements
+
+Suggested easing:
+
+cubic-bezier(0.22, 1, 0.36, 1)
+
+Implement the following where appropriate:
+
+A. HERO ANIMATION
+
+- Masked headline reveal
+- Subtle image scale from 1.04 to 1
+- Sequential CTA appearance
+- Smooth image transitions
+- Animated progress indicators
+
+B. SCROLL ANIMATIONS
+
+- Gentle section reveals
+- Image clipping reveals
+- Minimal vertical movement
+- Staggered product entrances
+- Restrained image parallax on suitable desktop sections
+- Smooth anchor navigation
+
+C. BUTTON INTERACTIONS
+
+- Directional arrow movement
+- Subtle background fill transitions
+- Text colour transitions
+- Press feedback
+- Visible focus feedback
+
+D. PRODUCT HOVER EFFECTS
+
+- Image scale from 1 to approximately 1.04
+- Secondary image crossfade
+- Smooth information reveals
+- Animated enquiry indicators
+
+E. PAGE TRANSITIONS
+
+- Short crossfades
+- Subtle directional movement
+- Consistent navigation feedback
+- Correct scroll restoration
+- No blank screens between pages
+
+F. NAVIGATION
+
+- Animated underlines
+- Refined menu transitions
+- Smooth compact header transition
+- Staggered mobile menu entrance
+
+G. EDITORIAL INTERACTIONS
+
+- Controlled image reveals
+- Subtle text masking
+- Interactive image galleries
+- Carefully placed image and typography movement
+
+Do not animate every single element.
+
+Create moments of stillness between animated sections.
+
+Use transform and opacity wherever possible.
+
+Avoid forced scroll hijacking, excessive parallax, unnecessary
+loading animations, spinning elements, bouncing effects and
+continuous distracting motion.
+
+Never force users to wait for animations before interacting.
+
+Respect prefers-reduced-motion.
+
+Disable expensive movement on low-performance devices where appropriate.
+
+Ensure all animation instances, event listeners and scroll triggers
+are properly cleaned up.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+14. SMOOTH SCROLLING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Create a polished scrolling experience.
+
+Prioritise native browser scrolling.
+
+Use smooth anchor navigation and subtle scroll-linked transitions.
+
+If using Lenis:
+
+- Integrate it correctly with the animation system.
+- Keep scroll sensitivity natural.
+- Preserve keyboard scrolling.
+- Preserve browser history and anchor behaviour.
+- Preserve touch scrolling.
+- Avoid unnecessary mobile scroll smoothing.
+- Prevent conflicts with modals and menus.
+- Respect reduced-motion preferences.
+- Clean up animation frames when components unmount.
+
+Scrolling must always feel immediately responsive.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+15. BRAND DESIRABILITY AND SIGNATURE DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build a recognisable visual personality for JOG.
+
+Create a small number of signature interactions that customers
+can associate with the brand.
+
+Examples:
+
+- An orange directional arrow used consistently across actions
+- A distinctive editorial campaign transition
+- Oversized cropped typography
+- An interactive collection image reveal
+- A carefully designed store selector
+- A restrained JOG wordmark animation
+- A consistent image transition between collection and detail views
+
+Use existing clothing images to create editorial outfit compositions
+where the actual assets support them.
+
+Use the existing brand name decoratively where appropriate.
+
+Create visual rhythm by alternating:
+
+- Large photography
+- Clean product grids
+- Short editorial moments
+- Light backgrounds
+- Selective dark sections
+- Interactive collection discovery
+
+Avoid repeating the same layout in every section.
+
+The brand should feel confident without relying on excessive decoration.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+16. MOBILE-FIRST RESPONSIVENESS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Mobile design is equally important as desktop design.
+
+Do not simply shrink the desktop layout.
+
+Design intentional layouts for:
+
+- 320px
+- 360px
+- 390px
+- 430px
+- 768px
+- 1024px
+- 1280px
+- 1440px
+- 1920px
+
+Mobile requirements:
+
+- No accidental horizontal overflow
+- Readable typography
+- Proper image focal points
+- Compact navigation
+- Comfortable touch targets
+- Swipe-enabled galleries where appropriate
+- Easy catalogue browsing
+- Convenient store discovery
+- Clear enquiry actions
+- Responsive image loading
+- Correct viewport height handling
+- No overlapping text
+- No clipped buttons
+- No content hidden beneath fixed navigation
+
+Use at least 44px touch targets where practical.
+
+Ensure every desktop hover interaction has an accessible touch
+and keyboard alternative.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+17. PERFORMANCE AND ACCESSIBILITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Maintain production-quality frontend engineering.
+
+Requirements:
+
+- Semantic HTML
+- Accessible navigation
+- Proper heading hierarchy
+- Meaningful image alt text
+- Visible keyboard focus
+- Accessible colour contrast
+- Keyboard-operable menus and galleries
+- Screen reader-friendly controls
+- Responsive images
+- Appropriate image dimensions
+- Lazy loading below-the-fold images
+- Prioritised hero image loading
+- Font loading optimisation
+- Minimal layout shifts
+- Efficient animation rendering
+- No unnecessary dependencies
+- No console errors
+- No broken internal links
+
+Performance targets:
+
+LCP below 2.5 seconds
+CLS below 0.1
+INP below 200ms
+
+Aim for Lighthouse scores above 90 where practical.
+
+Do not claim performance scores unless they have actually been measured.
+
+Optimise for mid-range Android devices and ordinary mobile networks.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+18. STRICT ANTI-GENERIC DESIGN RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Avoid these common AI-generated website patterns:
+
+- Generic SaaS landing page layouts
+- Excessive rounded cards
+- Glassmorphism
+- Unnecessary gradients
+- Glowing effects
+- Floating decorative blobs
+- Excessive pill-shaped buttons
+- Random decorative badges
+- Generic icon cards
+- Repetitive identical three-column sections
+- Excessive drop shadows
+- Thick outlines
+- Unnecessary dark overlays
+- Excessive gold and beige luxury styling
+- Thin serif typography everywhere
+- Excessive uppercase letter spacing
+- Generic centred content in every section
+- Overly large empty sections
+- Unnecessary marquees
+- Excessive scrolling text
+- Custom cursors that reduce usability
+- Fake testimonials
+- Fake product reviews
+- Fake urgency timers
+- Unverified promotional claims
+- Generic AI marketing copy
+- Placeholder content
+- Unrelated stock photography
+- Unnecessary dashboards
+- Random 3D elements
+
+Do not generate a website that looks like a standard component
+library demonstration.
+
+Every visual element must have a clear purpose.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+19. DEVELOPMENT AND CODE QUALITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Work within the existing project.
+
+Do not unnecessarily recreate the project from scratch.
+
+Preserve the current:
+
+- Framework
+- Programming language
+- Routing structure
+- Deployment compatibility
+- Data sources
+- API integrations
+- Environment variables
+- Existing backend functionality
+- Existing authentication
+- Existing content management mechanisms
+
+Refactor the frontend into reusable components where necessary.
+
+Create consistent design tokens for:
+
+- Colours
+- Typography
+- Spacing
+- Breakpoints
+- Transitions
+- Animation timing
+- Z-index
+- Borders
+- Layout widths
+
+Avoid duplicated styles, hardcoded repeated data and unnecessarily
+large components.
+
+Do not replace real functionality with mock interactions.
+
+Do not remove working features simply because they are difficult
+to redesign.
+
+Do not introduce a new database, backend or paid service.
+
+Keep the website compatible with its existing static deployment model.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+20. IMPLEMENTATION WORKFLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Complete the redesign in the following order.
+
+PHASE 1 — PROJECT AUDIT
+
+Inspect the entire existing project.
+
+Identify:
+- All pages
+- All current content
+- Existing functionality
+- Current design weaknesses
+- Existing assets
+- Technical limitations
+
+PHASE 2 — DESIGN FOUNDATION
+
+Implement:
+- New design tokens
+- Typography
+- Colour palette
+- Responsive grid
+- Global styling
+- Shared buttons
+- Navigation
+- Motion utilities
+
+PHASE 3 — HOMEPAGE
+
+Completely redesign the homepage using the Modern Urban Editorial
+direction.
+
+PHASE 4 — REMAINING PAGES
+
+Redesign every existing public-facing page and component using
+the same visual identity.
+
+PHASE 5 — MOTION AND INTERACTIONS
+
+Implement smooth transitions, hover effects, scrolling interactions,
+image reveals and signature brand details.
+
+PHASE 6 — RESPONSIVENESS
+
+Review desktop, tablet and mobile layouts independently.
+
+PHASE 7 — QUALITY ASSURANCE
+
+Verify:
+
+- Every original page is preserved.
+- Every original paragraph is preserved.
+- Every original product is preserved.
+- Every original category is preserved.
+- Every original store is preserved.
+- Existing enquiry flows still work.
+- Existing map links still work.
+- Existing navigation still works.
+- Existing integrations are intact.
+- No unsupported business claims were introduced.
+- No layouts overflow.
+- Animations do not interfere with usability.
+- Reduced-motion preferences work.
+- All available build and type checks pass.
+
+Fix issues discovered during review.
+
+If browser preview tools are available, visually inspect the actual
+rendered interface and refine it before declaring completion.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+21. FINAL EXPECTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+I am expecting a substantial and immediately noticeable visual
+transformation of my existing website.
+
+A simple change of colours, fonts and border radius is insufficient.
+
+Reconsider the entire visual composition, information hierarchy,
+photographic presentation, navigation experience, interaction design
+and brand personality.
+
+The final result should feel:
+
+- Professionally art-directed
+- Premium
+- Youthful
+- Masculine
+- Fashion-focused
+- Smooth
+- Visually memorable
+- Easy to navigate
+- Mobile-friendly
+- Commercially practical
+- Consistent across every page
+
+Retain my complete existing website content and functionality while
+giving it an entirely new visual identity.
+
+Start by inspecting the current codebase.
+
+Briefly summarise your findings and then proceed with implementation
+through all phases.
+
+Do not stop after providing a design plan.
+
+Do not implement only the homepage.
+
+Apply the redesign throughout the existing application.
+
+At completion, provide a concise report covering:
+
+1. Pages redesigned
+2. Components updated
+3. Animations implemented
+4. Content preservation verification
+5. Responsive checks performed
+6. Build and testing results
+7. Remaining limitations, if any
+
+Begin the complete redesign now.

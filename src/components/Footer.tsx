@@ -1,168 +1,219 @@
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import { useBrand } from '../context/BrandContext';
-import { BrandLogo } from './BrandLogo';
 import { InstagramLink } from './InstagramLink';
+import { EDITORIAL_EASE } from './motion/MotionPrimitives';
 
 export function Footer() {
-  const { state, navigate } = useBrand();
+  const { state, navigate, openEnquiryModal } = useBrand();
   const { content, collections, stores } = state;
+  const prefersReduced = useReducedMotion();
   const visibleCollections = collections.filter((c) => c.visible);
 
   return (
-    <footer className="jog-footer border-t border-line">
-      <div className="mx-auto max-w-[1320px] px-5 pt-16 pb-10 sm:px-8 lg:px-12 lg:pt-20">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* Brand introduction */}
-          <div className="lg:col-span-4">
+    <footer className="jog-footer relative overflow-hidden bg-[#141412] text-[#FBF9F4]">
+      <div className="mx-auto max-w-[1440px] px-5 pt-20 pb-10 sm:px-8 lg:px-14 lg:pt-28">
+        {/* Top Brand & Action Band */}
+        <div className="grid grid-cols-1 gap-10 border-b border-[#FBF9F4]/14 pb-14 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="type-label text-[#FF4D0D]">
+              {content.brandName} · {content.fullName}
+            </p>
+            <h2 className="mt-3 max-w-[16ch] font-display text-[clamp(2rem,3.6vw,3.35rem)] leading-[1.04] font-normal text-[#FBF9F4]">
+              Experience the collection in store across Tamil Nadu.
+            </h2>
+            <p className="mt-4 max-w-[48ch] text-[15px] leading-relaxed text-[#C9BFB0]">
+              Men&apos;s clothing focused on Casual Shirts, Cotton Trousers, and Denim, presented through our four physical retail stores.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
             <button
               type="button"
-              onClick={() => navigate('/')}
-              className="inline-flex items-center transition-opacity hover:opacity-80"
-              aria-label="JOG – John O' Groats Home"
+              onClick={() => openEnquiryModal({ enquiryType: 'General Enquiry' })}
+              className="group jog-btn-accent inline-flex min-h-[48px] items-center gap-2.5 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
             >
-              <BrandLogo variant="light" size="lg" />
+              <span>Enquire Now</span>
+              <ArrowUpRight className="jog-arrow h-4 w-4" strokeWidth={2} />
             </button>
-            <p className="mt-2.5 text-[12px] tracking-[0.14em] opacity-65">
-              {content.fullName}
-            </p>
-            <p className="mt-5 max-w-xs text-[14px] leading-relaxed opacity-75">
-              Men&apos;s clothing focused on Casual Shirts, Cotton Trousers, and Denim, presented through our physical retail stores in Tamil Nadu.
-            </p>
-            <div className="mt-6">
-              <InstagramLink variant="light" showUsername />
-            </div>
-          </div>
-
-          {/* Collections */}
-          <div className="lg:col-span-2">
-            <h3 className="font-sans text-[12px] font-medium tracking-[0.12em] opacity-55">
-              Collections
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-[14px] opacity-85">
-              {visibleCollections.map((col) => (
-                <li key={col.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/collections/${col.slug}`)}
-                    className="transition-opacity hover:opacity-100"
-                  >
-                    {col.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Website Navigation */}
-          <div className="lg:col-span-2">
-            <h3 className="font-sans text-[12px] font-medium tracking-[0.12em] opacity-55">
-              Navigation
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-[14px] opacity-85">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/catalogue')}
-                  className="transition-opacity hover:opacity-100"
-                >
-                  Catalogue
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/about')}
-                  className="transition-opacity hover:opacity-100"
-                >
-                  About
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/stores')}
-                  className="transition-opacity hover:opacity-100"
-                >
-                  Stores
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/contact')}
-                  className="transition-opacity hover:opacity-100"
-                >
-                  Contact
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/privacy')}
-                  className="transition-opacity hover:opacity-100"
-                >
-                  Privacy Policy
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Four Store Locations */}
-          <div className="lg:col-span-4">
-            <h3 className="font-sans text-[12px] font-medium tracking-[0.12em] opacity-55">
-              Our Stores
-            </h3>
-            <ul className="mt-4 grid grid-cols-1 gap-3.5 text-[13px] leading-relaxed opacity-85 sm:grid-cols-2 lg:grid-cols-1">
-              {stores.map((store) => (
-                <li key={store.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/stores')}
-                    className="text-left transition-opacity hover:opacity-100"
-                  >
-                    <span className="tabular-nums opacity-55">{store.code}</span>
-                    <span className="mx-2 opacity-35">·</span>
-                    <span className="font-medium">{store.name}</span>
-                    <span className="block text-[12px] opacity-65">
-                      {store.landmark}, {store.locality}, {store.district}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {(content.contactPhone || content.contactEmail) && (
-              <div className="mt-5 space-y-1.5 border-t border-white/15 pt-4 text-[13px] opacity-80">
-                {content.contactPhone && <p className="tabular-nums">{content.contactPhone}</p>}
-                {content.contactEmail && (
-                  <p>
-                    <a
-                      href={`mailto:${content.contactEmail}`}
-                      className="underline underline-offset-4 hover:opacity-100"
-                    >
-                      {content.contactEmail}
-                    </a>
-                  </p>
-                )}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => navigate('/stores')}
+              className="jog-btn-light-outline inline-flex min-h-[48px] items-center gap-2 px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+            >
+              <span>Find a Store</span>
+            </button>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-[12px] opacity-65 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} JOG – John O&apos; Groats. Brand showcase website.
-          </p>
+        {/* Navigation & Stores Grid */}
+        <div className="grid grid-cols-1 gap-12 py-14 lg:grid-cols-12">
+          <div className="grid grid-cols-2 gap-8 lg:col-span-5">
+            <div>
+              <h3 className="type-label text-[#8B867D]">Collections</h3>
+              <ul className="mt-5 space-y-3 text-[15px] text-[#FBF9F4]/86">
+                {visibleCollections.map((col) => (
+                  <li key={col.id}>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/collections/${col.slug}`)}
+                      className="jog-link-underline transition-colors hover:text-[#FF4D0D]"
+                    >
+                      {col.name}
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/catalogue')}
+                    className="jog-link-underline transition-colors hover:text-[#FF4D0D]"
+                  >
+                    Catalogue
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="type-label text-[#8B867D]">Brand</h3>
+              <ul className="mt-5 space-y-3 text-[15px] text-[#FBF9F4]/86">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="jog-link-underline transition-colors hover:text-[#FF4D0D]"
+                  >
+                    Home
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/about')}
+                    className="jog-link-underline transition-colors hover:text-[#FF4D0D]"
+                  >
+                    About
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/stores')}
+                    className="jog-link-underline transition-colors hover:text-[#FF4D0D]"
+                  >
+                    Stores
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/contact')}
+                    className="jog-link-underline transition-colors hover:text-[#FF4D0D]"
+                  >
+                    Contact
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/account')}
+                    className="jog-link-underline transition-colors hover:text-[#FF4D0D]"
+                  >
+                    Account
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div className="col-span-2 pt-3">
+              <InstagramLink variant="light" showUsername />
+              {(content.contactPhone || content.contactEmail) && (
+                <div className="mt-5 flex flex-wrap gap-6 text-[14px] text-[#C9BFB0]">
+                  {content.contactPhone && (
+                    <a
+                      href={`tel:${content.contactPhone.replace(/\s+/g, '')}`}
+                      className="tabular-nums hover:text-[#FF4D0D]"
+                    >
+                      {content.contactPhone}
+                    </a>
+                  )}
+                  {content.contactEmail && (
+                    <a
+                      href={`mailto:${content.contactEmail}`}
+                      className="underline underline-offset-4 hover:text-[#FF4D0D]"
+                    >
+                      {content.contactEmail}
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <h3 className="type-label text-[#8B867D]">Physical Stores</h3>
+            <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {stores.map((store) => (
+                <li
+                  key={store.id}
+                  className="border-t border-[#FBF9F4]/14 pt-4"
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate('/stores')}
+                    className="group block w-full text-left"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-[1.2rem] text-[#FBF9F4] transition-colors group-hover:text-[#FF4D0D]">
+                        {store.name}
+                      </span>
+                      <ArrowUpRight className="jog-arrow h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                    </div>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[#8B867D]">
+                      {store.landmark}, {store.locality}, {store.district}
+                    </p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Oversized Bodoni Moda Wordmark Reveal */}
+        <div className="overflow-hidden border-t border-[#FBF9F4]/14 pt-8 pb-5">
+          <motion.div
+            initial={prefersReduced ? false : { y: 48, opacity: 0.2 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+            aria-hidden="true"
+            className="flex select-none items-baseline justify-between gap-4"
+          >
+            <span className="font-display text-[clamp(4.5rem,17vw,14rem)] leading-[0.8] font-medium tracking-[0.02em] text-[#FBF9F4]">
+              JOG
+            </span>
+            <span className="hidden font-display text-[clamp(1.25rem,3vw,2.6rem)] italic text-[#FBF9F4]/40 sm:inline">
+              John O&apos; Groats
+            </span>
+          </motion.div>
+        </div>
+
+        {/* Legal & Discreet Admin Link */}
+        <div className="flex flex-col gap-3 border-t border-[#FBF9F4]/14 pt-5 text-[13px] text-[#8B867D] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} JOG – John O&apos; Groats. Tamil Nadu, India.</p>
           <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => navigate('/privacy')}
-              className="transition-opacity hover:opacity-100"
+              className="transition-colors hover:text-[#FBF9F4]"
             >
               Privacy Policy
             </button>
             <button
               type="button"
               onClick={() => navigate('/admin')}
-              className="transition-opacity hover:opacity-100"
+              className="transition-colors hover:text-[#FF4D0D]"
             >
               Admin Studio
             </button>
