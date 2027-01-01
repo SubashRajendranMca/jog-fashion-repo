@@ -236,21 +236,22 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       setCatalogError(null);
       try {
         const remote = await fetchSupabaseCatalog(includeHidden);
+        if (remote.warnings && remote.warnings.length > 0 && includeHidden) {
+          setCatalogError(remote.warnings.join(' '));
+        }
         persist((prev) => ({
           ...prev,
           collections:
-            includeHidden || remote.collections.length > 0
-              ? remote.collections
-              : prev.collections,
+            remote.collections.length > 0 ? remote.collections : prev.collections,
           products:
-            includeHidden || remote.products.length > 0
-              ? remote.products
-              : prev.products,
+            remote.products.length > 0 ? remote.products : prev.products,
         }));
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Could not sync catalog from Supabase.';
         setCatalogError(message);
-        showNotice(message, 'error');
+        if (includeHidden) {
+          showNotice(message, 'error');
+        }
       } finally {
         setCatalogLoading(false);
       }

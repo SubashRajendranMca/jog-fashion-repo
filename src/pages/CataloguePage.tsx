@@ -43,8 +43,8 @@ function loadSavedFilters(): { category: string; query: string; sort: SortOption
       sort?: unknown;
     };
     const category =
-      typeof parsed.category === 'string' && CORE_CATEGORIES.includes(parsed.category)
-        ? parsed.category
+      typeof parsed.category === 'string' && parsed.category.trim()
+        ? parsed.category.trim()
         : 'All';
     const query = typeof parsed.query === 'string' ? parsed.query : '';
     const sort: SortOption =
@@ -56,7 +56,7 @@ function loadSavedFilters(): { category: string; query: string; sort: SortOption
 }
 
 export function CataloguePage({ productSlug }: CataloguePageProps) {
-  const { state, navigate, openEnquiryModal } = useBrand();
+  const { state, catalogLoading, navigate, openEnquiryModal } = useBrand();
   const prefersReduced = useReducedMotion();
 
   const publishedProducts = useMemo(
@@ -66,6 +66,22 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
         .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999)),
     [state.products]
   );
+
+  const availableCategories = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    const add = (name: string) => {
+      const trimmed = name.trim();
+      const key = trimmed.toLowerCase();
+      if (!trimmed || seen.has(key)) return;
+      seen.add(key);
+      list.push(trimmed);
+    };
+    CORE_CATEGORIES.forEach(add);
+    state.collections.filter((c) => c.visible).forEach((c) => add(c.name));
+    publishedProducts.forEach((p) => add(p.category));
+    return list;
+  }, [state.collections, publishedProducts]);
 
   const [selectedCategory, setSelectedCategory] = useState<string>(
     () => loadSavedFilters().category
@@ -77,6 +93,18 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedColour, setSelectedColour] = useState<string | null>(null);
+
+  // Reset stale sessionStorage category if it no longer exists in availableCategories
+  useEffect(() => {
+    if (
+      selectedCategory !== 'All' &&
+      !availableCategories.some(
+        (cat) => cat.toLowerCase() === selectedCategory.toLowerCase()
+      )
+    ) {
+      setSelectedCategory('All');
+    }
+  }, [availableCategories, selectedCategory]);
 
   useEffect(() => {
     try {
@@ -123,7 +151,8 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
     const q = searchQuery.trim().toLowerCase();
     const list = publishedProducts.filter((product) => {
       const matchesCategory =
-        selectedCategory === 'All' || product.category === selectedCategory;
+        selectedCategory === 'All' ||
+        product.category.trim().toLowerCase() === selectedCategory.trim().toLowerCase();
       const matchesSearch =
         !q ||
         product.name.toLowerCase().includes(q) ||
@@ -548,8 +577,8 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
             role="tablist"
             aria-label="Filter garments by category"
           >
-            {CORE_CATEGORIES.map((cat) => {
-              const active = selectedCategory === cat;
+            {availableCategories.map((cat) => {
+              const active = selectedCategory.toLowerCase() === cat.toLowerCase();
               return (
                 <button
                   key={cat}
@@ -622,28 +651,44 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
           <div className="mt-12 border border-line bg-paper p-8 sm:p-12">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <p className="type-label text-ink-muted">Catalogue Filter</p>
+                <p className="type-label text-ink-muted">Catalogue</p>
                 <h2 className="type-section mt-2 text-ink">
-                  {selectedCategory === 'All'
-                    ? 'No matching styles found.'
-                    : `No published ${selectedCategory} match your search.`}
+                  {catalogLoading && publishedProducts.length === 0
+                    ? 'Loading catalogue…'
+                    : publishedProducts.length === 0
+                      ? 'No published pieces yet.'
+                      : selectedCategory === 'All'
+                        ? 'No matching styles found.'
+                        : `No published ${selectedCategory} match your search.`}
                 </h2>
                 <p className="type-body mt-3 max-w-xl text-ink-muted">
-                  Reset your filters to browse the full wardrobe or contact our retail stores directly for availability.
+                  {publishedProducts.length === 0
+                    ? 'Visit our four Tamil Nadu stores or send an enquiry to check current in-store arrivals.'
+                    : 'Reset your filters to browse the full wardrobe or contact our retail stores directly for availability.'}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('All');
-                    setSearchQuery('');
-                    setSortBy('featured');
-                  }}
-                  className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
-                >
-                  Reset Filters
-                </button>
+                {publishedProducts.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory('All');
+                      setSearchQuery('');
+                      setSortBy('featured');
+                    }}
+                    className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                  >
+                    Reset Filters
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/collections')}
+                    className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                  >
+                    Collections
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => openEnquiryModal({ enquiryType: 'General Enquiry' })}

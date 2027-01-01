@@ -227,6 +227,18 @@ export async function uploadCatalogImage(
   return data.publicUrl;
 }
 
+function isRowVisible(row: Record<string, unknown>, defaultVisible = true): boolean {
+  const statusRaw = String(row.visibility_status ?? row.status ?? '')
+    .trim()
+    .toLowerCase();
+  if (statusRaw) {
+    return statusRaw === 'active' || statusRaw === 'published' || statusRaw === 'visible';
+  }
+  if (typeof row.visible === 'boolean') return row.visible;
+  if (typeof row.published === 'boolean') return row.published;
+  return defaultVisible;
+}
+
 function mapCollectionRow(row: Record<string, unknown>): Collection {
   const displayOrder =
     typeof row.display_order === 'number'
@@ -234,12 +246,7 @@ function mapCollectionRow(row: Record<string, unknown>): Collection {
       : typeof row.sort_order === 'number'
         ? row.sort_order
         : 0;
-  const visible =
-    typeof row.visibility_status === 'string'
-      ? row.visibility_status === 'active' || row.visibility_status === 'published'
-      : typeof row.visible === 'boolean'
-        ? row.visible
-        : true;
+  const visible = isRowVisible(row, true);
   const coverImage =
     typeof row.cover_image === 'string'
       ? row.cover_image
@@ -270,59 +277,132 @@ function mapCollectionRow(row: Record<string, unknown>): Collection {
 export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
   collections: Collection[];
   products: Product[];
+  warnings?: string[];
 }> {
   if (!supabase) {
     throw new Error('Supabase client is not configured.');
   }
 
-  const { data: colRows, error: colErr } = await supabase
+  const warnings: string[] = [];
+
+  // 1. Fetch collections with safe fallback if display_order column is missing
+  let rawCollections: Record<string, unknown>[] = [];
+  let collectionsFailed = false;
+  let collectionsErrorMsg = '';
+
+  const colRes = await supabase
     .from('collections')
     .select('*')
     .order('display_order', { ascending: true });
 
-  if (colErr) {
-    throw new Error(`Could not load collections: ${colErr.message}`);
+  if (colRes.error) {
+    const colFallback = await supabase.from('collections').select('*');
+    if (colFallback.error) {
+      collectionsFailed = true;
+      collectionsErrorMsg = colFallback.error.message;
+      warnings.push(`Collections unavailable: ${colFallback.error.message}`);
+    } else {
+      rawCollections = (colFallback.data ?? []) as Record<string, unknown>[];
+    }
+  } else {
+    rawCollections = (colRes.data ?? []) as Record<string, unknown>[];
   }
 
-  const collections = (colRows ?? [])
-    .map((r) => mapCollectionRow(r as Record<string, unknown>))
-    .filter((c) => includeHidden || c.visible);
+  const collections = rawCollections
+    .map((r) => mapCollectionRow(r))
+    .filter((c) => includeHidden || c.visible)
+    .sort((a, b) => (a.displayOrder ?? a.sortOrder ?? 0) - (b.displayOrder ?? b.sortOrder ?? 0));
 
-  const { data: prodRows, error: prodErr } = await supabase
+  // 2. Fetch products using the real product_images schema (image_url, NOT url)
+  let rawProducts: Record<string, unknown>[] = [];
+  let usedJoin = true;
+  let productsFailed = false;
+  let productsErrorMsg = '';
+
+  const prodRes = await supabase
     .from('products')
-    .select('*, product_images(id, image_url, url, display_order)')
+    .select('*, product_images(id, image_url, display_order)')
     .order('display_order', { ascending: true });
 
-  let rawProducts: Record<string, unknown>[] = [];
-  if (prodErr) {
-    // Retry without product_images join in case the project stores images[] directly on products
-    const fallback = await supabase.from('products').select('*');
-    if (fallback.error) {
-      throw new Error(`Could not load products: ${fallback.error.message}`);
+  if (prodRes.error) {
+    // Retry join without ordering in case display_order column is missing on products
+    const joinUnordered = await supabase
+      .from('products')
+      .select('*, product_images(id, image_url, display_order)');
+
+    if (!joinUnordered.error) {
+      rawProducts = (joinUnordered.data ?? []) as Record<string, unknown>[];
+    } else {
+      usedJoin = false;
+      const plainOrdered = await supabase
+        .from('products')
+        .select('*')
+        .order('display_order', { ascending: true });
+
+      if (!plainOrdered.error) {
+        rawProducts = (plainOrdered.data ?? []) as Record<string, unknown>[];
+      } else {
+        const plainFallback = await supabase.from('products').select('*');
+        if (plainFallback.error) {
+          productsFailed = true;
+          productsErrorMsg = plainFallback.error.message;
+          warnings.push(`Products unavailable: ${plainFallback.error.message}`);
+        } else {
+          rawProducts = (plainFallback.data ?? []) as Record<string, unknown>[];
+        }
+      }
     }
-    rawProducts = (fallback.data ?? []) as Record<string, unknown>[];
   } else {
-    rawProducts = (prodRows ?? []) as Record<string, unknown>[];
+    rawProducts = (prodRes.data ?? []) as Record<string, unknown>[];
+  }
+
+  if (collectionsFailed && productsFailed) {
+    throw new Error(
+      `Could not load collections (${collectionsErrorMsg}) or products (${productsErrorMsg}).`
+    );
+  }
+
+  // If the nested join failed, fetch product_images separately so images are never dropped
+  const fallbackImageMap = new Map<string, string[]>();
+  if (!usedJoin && rawProducts.length > 0) {
+    const { data: imgRows } = await supabase
+      .from('product_images')
+      .select('product_id, image_url, display_order')
+      .order('display_order', { ascending: true });
+    if (Array.isArray(imgRows)) {
+      for (const img of imgRows as Record<string, unknown>[]) {
+        const pid = String(img.product_id ?? '');
+        const url = String(img.image_url ?? img.url ?? '').trim();
+        if (!pid || !url) continue;
+        const list = fallbackImageMap.get(pid) ?? [];
+        list.push(url);
+        fallbackImageMap.set(pid, list);
+      }
+    }
   }
 
   const collectionMap = new Map(collections.map((c) => [c.id, c.name]));
 
   const products: Product[] = rawProducts
     .map((row) => {
-      const visibilityRaw = String(row.visibility_status ?? '').toLowerCase();
-      const isPublished = visibilityRaw
-        ? visibilityRaw === 'active' || visibilityRaw === 'published'
-        : Boolean(row.published ?? true);
+      const isPublished = isRowVisible(row, true);
 
       const nestedImgs = Array.isArray(row.product_images)
         ? [...(row.product_images as Record<string, unknown>[])]
             .sort((a, b) => Number(a.display_order ?? 0) - Number(b.display_order ?? 0))
-            .map((img) => String(img.image_url ?? img.url ?? ''))
+            .map((img) => String(img.image_url ?? img.url ?? '').trim())
             .filter(Boolean)
         : [];
+      const separateImgs = fallbackImageMap.get(String(row.id)) ?? [];
       const directImgs = Array.isArray(row.images)
-        ? row.images.filter((u): u is string => typeof u === 'string' && u.length > 0)
+        ? row.images.filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
         : [];
+      const resolvedImages =
+        nestedImgs.length > 0
+          ? nestedImgs
+          : separateImgs.length > 0
+            ? separateImgs
+            : directImgs;
 
       const collectionId = typeof row.collection_id === 'string' ? row.collection_id : undefined;
       const collectionIds = Array.isArray(row.collection_ids)
@@ -335,8 +415,8 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
         typeof row.display_order === 'number' ? row.display_order : undefined;
 
       const resolvedCategory =
-        typeof row.category === 'string' && row.category
-          ? row.category
+        typeof row.category === 'string' && row.category.trim()
+          ? row.category.trim()
           : collectionIds[0]
             ? (collectionMap.get(collectionIds[0]) ?? 'Casual Shirts')
             : 'Casual Shirts';
@@ -356,7 +436,7 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
         sizes: Array.isArray(row.sizes)
           ? row.sizes.filter((s): s is string => typeof s === 'string')
           : [],
-        images: nestedImgs.length > 0 ? nestedImgs : directImgs,
+        images: Array.from(new Set(resolvedImages)),
         featured: Boolean(row.featured ?? false),
         isNewArrival: Boolean(row.is_new_arrival ?? false),
         published: isPublished,
@@ -365,9 +445,10 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
         createdAt: String(row.created_at ?? new Date().toISOString()),
       };
     })
-    .filter((p) => includeHidden || p.published);
+    .filter((p) => includeHidden || p.published)
+    .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
 
-  return { collections, products };
+  return { collections, products, warnings: warnings.length > 0 ? warnings : undefined };
 }
 
 export async function upsertSupabaseProduct(product: Product): Promise<void> {

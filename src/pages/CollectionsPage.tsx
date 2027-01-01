@@ -10,10 +10,7 @@ import {
   FadeUp,
 } from '../components/motion/MotionPrimitives';
 import { getProductFocusClass } from '../lib/mediaFocus';
-import {
-  EDITORIAL_CHAPTERS,
-  getEditorialChapter,
-} from '../lib/campaignMedia';
+import { EDITORIAL_CHAPTERS } from '../lib/campaignMedia';
 import {
   FloatingCollectionNav,
   type FloatingNavItem,
@@ -34,7 +31,7 @@ interface CollectionsPageProps {
 }
 
 export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageProps) {
-  const { state, navigate, openEnquiryModal } = useBrand();
+  const { state, catalogLoading, navigate, openEnquiryModal } = useBrand();
   const prefersReduced = useReducedMotion();
   const galleryRef = useRef<HTMLDivElement>(null);
 
@@ -49,15 +46,47 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
   // Horizontal full-bleed showcase slide index on /collections
   const [slideIdx, setSlideIdx] = useState(0);
 
-  const navItems: FloatingNavItem[] = useMemo(
-    () =>
-      EDITORIAL_CHAPTERS.map((ch) => ({
+  const getChapterDisplay = (col?: { slug: string; name: string; coverImage?: string }) => {
+    if (!col) return EDITORIAL_CHAPTERS[0];
+    const matched = EDITORIAL_CHAPTERS.find((c) => c.slug === col.slug);
+    if (matched) {
+      return {
+        ...matched,
+        fullName: col.name || matched.fullName,
+        heroImage: col.coverImage || matched.heroImage,
+        thumbnail: col.coverImage || matched.thumbnail,
+      };
+    }
+    const fallback = EDITORIAL_CHAPTERS[0];
+    return {
+      ...fallback,
+      slug: col.slug,
+      displayWord: col.name,
+      prefixLabel: 'Collection',
+      initialLetter: col.name.trim().charAt(0).toUpperCase() || 'J',
+      fullName: col.name,
+      heroImage: col.coverImage || fallback.heroImage,
+      thumbnail: col.coverImage || fallback.thumbnail,
+    };
+  };
+
+  const navItems: FloatingNavItem[] = useMemo(() => {
+    if (visibleCollections.length === 0) {
+      return EDITORIAL_CHAPTERS.map((ch) => ({
         id: ch.slug,
         label: ch.fullName,
         thumbnail: ch.thumbnail,
-      })),
-    []
-  );
+      }));
+    }
+    return visibleCollections.map((col) => {
+      const cfg = getChapterDisplay(col);
+      return {
+        id: col.slug,
+        label: col.name,
+        thumbnail: col.coverImage || cfg.thumbnail,
+      };
+    });
+  }, [visibleCollections]);
 
   const openCollection = (
     targetSlug: string,
@@ -126,13 +155,15 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
   if (slug) {
     const colIndex = visibleCollections.findIndex((c) => c.slug === slug);
     const collection = colIndex >= 0 ? visibleCollections[colIndex] : undefined;
-    const chapterCfg = getEditorialChapter(slug);
+    const chapterCfg = getChapterDisplay(collection);
 
     if (!collection) {
       return (
         <main className="mx-auto max-w-[1440px] px-5 pt-36 pb-28 sm:px-8 lg:px-14">
           <p className="type-label text-ink-muted">Collections</p>
-          <h1 className="type-page mt-3 text-ink">Collection not found</h1>
+          <h1 className="type-page mt-3 text-ink">
+            {catalogLoading ? 'Loading collection…' : 'Collection not found'}
+          </h1>
           <button
             type="button"
             onClick={() => navigate('/collections')}
@@ -145,14 +176,19 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
       );
     }
 
+    const colNameLower = collection.name.trim().toLowerCase();
+    const colSlugWords = collection.slug.replace(/-/g, ' ').trim().toLowerCase();
+
     const relatedProducts = state.products
-      .filter(
-        (p) =>
-          p.published &&
-          p.visibilityStatus !== 'hidden' &&
-          (p.collectionIds.includes(collection.id) ||
-            p.category.toLowerCase() === collection.name.toLowerCase())
-      )
+      .filter((p) => {
+        if (!p.published || p.visibilityStatus === 'hidden') return false;
+        const catLower = p.category.trim().toLowerCase();
+        return (
+          p.collectionIds.includes(collection.id) ||
+          catLower === colNameLower ||
+          catLower === colSlugWords
+        );
+      })
       .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
 
     const nextCol =
@@ -161,7 +197,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
         : null;
     const nextColIdx =
       nextCol ? visibleCollections.findIndex((c) => c.id === nextCol.id) : 0;
-    const nextCfg = nextCol ? getEditorialChapter(nextCol.slug) : null;
+    const nextCfg = nextCol ? getChapterDisplay(nextCol) : null;
 
     return (
       <main className="bg-canvas text-ink">
@@ -169,7 +205,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
         <section className="relative flex min-h-[92svh] w-full flex-col justify-between overflow-hidden bg-[#141412] text-[#FBF9F4]">
           <div className="absolute inset-0">
             <img
-              src={chapterCfg.heroImage || collection.coverImage}
+              src={collection.coverImage || chapterCfg.heroImage}
               alt={collection.name}
               loading="eager"
               fetchPriority="high"
@@ -484,9 +520,15 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
           showBack
           onBack={() => navigate('/')}
           onSelect={(idx) => {
-            const target = EDITORIAL_CHAPTERS[idx];
+            const target = visibleCollections[idx];
             if (target) {
-              openCollection(target.slug, target.heroImage, target.fullName, idx);
+              const targetCfg = getChapterDisplay(target);
+              openCollection(
+                target.slug,
+                target.coverImage || targetCfg.heroImage,
+                target.name,
+                idx
+              );
             }
           }}
         />
@@ -498,10 +540,46 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
      COLLECTIONS INDEX — FULL-BLEED HORIZONTAL SLIDE SHOWCASE
      Directly inspired by reference 01:48–01:58.
      ================================================================ */
+  if (visibleCollections.length === 0) {
+    return (
+      <main className="bg-canvas pt-[76px] text-ink">
+        <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-14">
+          <p className="type-label text-ink-muted">JOG – John O&apos; Groats</p>
+          <h1 className="type-monumental mt-3 text-ink">Collections</h1>
+          <div className="mt-10 border border-line bg-paper p-8 sm:p-12">
+            <h2 className="type-section text-ink">
+              {catalogLoading
+                ? 'Loading collections…'
+                : 'No collections are currently published.'}
+            </h2>
+            <p className="type-body mt-3 max-w-xl text-ink-muted">
+              Browse the full catalogue or contact our four Tamil Nadu stores for current in-store arrivals.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/catalogue')}
+                className="jog-btn-primary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+              >
+                Browse Catalogue
+              </button>
+              <button
+                type="button"
+                onClick={() => openEnquiryModal({ enquiryType: 'General Enquiry' })}
+                className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+              >
+                Enquire Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
   const safeSlide =
     visibleCollections.length > 0 ? slideIdx % visibleCollections.length : 0;
   const activeSlide = visibleCollections[safeSlide];
-  const activeCfg = activeSlide ? getEditorialChapter(activeSlide.slug) : EDITORIAL_CHAPTERS[0];
+  const activeCfg = activeSlide ? getChapterDisplay(activeSlide) : EDITORIAL_CHAPTERS[0];
 
   return (
     <main className="relative bg-[#141412] text-[#FBF9F4]">
@@ -518,7 +596,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
               className="absolute inset-0"
             >
               <img
-                src={activeCfg.heroImage || activeSlide.coverImage}
+                src={activeSlide.coverImage || activeCfg.heroImage}
                 alt={activeSlide.name}
                 loading="eager"
                 referrerPolicy="no-referrer"
@@ -536,7 +614,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
         {activeSlide && (
           <div className="relative z-10 flex flex-col items-center px-6 text-center">
             <p className="font-sans text-[11px] font-medium tabular-nums tracking-[0.22em] uppercase text-[#FBF9F4]/80">
-              0{safeSlide + 1} / 0{visibleCollections.length} · {activeCfg.prefixLabel}
+              {String(safeSlide + 1).padStart(2, '0')} / {String(visibleCollections.length).padStart(2, '0')} · {activeCfg.prefixLabel}
             </p>
             <button
               type="button"
@@ -544,7 +622,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                 const rect = e.currentTarget.closest('section')?.getBoundingClientRect();
                 openCollection(
                   activeSlide.slug,
-                  activeCfg.heroImage || activeSlide.coverImage,
+                  activeSlide.coverImage || activeCfg.heroImage,
                   activeSlide.name,
                   safeSlide,
                   rect
@@ -598,11 +676,13 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
       <section className="relative z-20 bg-canvas text-ink">
         <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-14 lg:py-24">
           <p className="type-label text-ink-muted">JOG – John O&apos; Groats</p>
-          <h2 className="type-page mt-2 text-ink">All Three Collections</h2>
+          <h2 className="type-page mt-2 text-ink">
+            {visibleCollections.length === 3 ? 'All Three Collections' : 'All Collections'}
+          </h2>
 
           <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 lg:gap-12">
             {visibleCollections.map((col, idx) => {
-              const cfg = getEditorialChapter(col.slug);
+              const cfg = getChapterDisplay(col);
               return (
                 <article key={col.id} className="group flex flex-col">
                   <button
