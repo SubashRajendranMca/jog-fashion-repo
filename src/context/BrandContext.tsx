@@ -371,17 +371,17 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         images: Array.from(new Set(product.images.map((u) => u.trim()).filter(Boolean))),
         visibilityStatus: product.published ? 'active' : 'hidden',
       };
-      const commitLocal = () =>
+      const commitLocal = (finalProduct: Product) =>
         persist((prev) => {
-          const exists = prev.products.some((item) => item.id === normalized.id);
+          const exists = prev.products.some((item) => item.id === finalProduct.id);
           return {
             ...prev,
             products: exists
-              ? prev.products.map((item) => (item.id === normalized.id ? normalized : item))
+              ? prev.products.map((item) => (item.id === finalProduct.id ? finalProduct : item))
               : [
                   {
-                    ...normalized,
-                    displayOrder: normalized.displayOrder ?? prev.products.length + 1,
+                    ...finalProduct,
+                    displayOrder: finalProduct.displayOrder ?? prev.products.length + 1,
                   },
                   ...prev.products,
                 ],
@@ -390,9 +390,14 @@ export function BrandProvider({ children }: { children: ReactNode }) {
 
       if (supabase && isAdminAuthorized) {
         try {
-          await upsertSupabaseProduct(normalized);
-          commitLocal();
-          showNotice(`Saved "${normalized.name}".`);
+          const synced = await upsertSupabaseProduct(normalized);
+          const finalProduct: Product = {
+            ...normalized,
+            category: synced.category,
+            collectionIds: synced.collectionIds,
+          };
+          commitLocal(finalProduct);
+          showNotice(`Saved "${finalProduct.name}" under ${finalProduct.category}.`);
           return true;
         } catch (err) {
           showNotice(err instanceof Error ? err.message : 'Supabase product sync failed.', 'error');
@@ -400,8 +405,8 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      commitLocal();
-      showNotice(`Saved "${normalized.name}".`);
+      commitLocal(normalized);
+      showNotice(`Saved "${normalized.name}" under ${normalized.category}.`);
       return true;
     },
     [isAdminAuthorized, persist, showNotice]
@@ -568,23 +573,34 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       const targetCol = state.collections.find((c) => c.id === collectionId);
       if (!targetProd || targetProd.collectionIds.includes(collectionId)) return;
 
+      const isUnassigned =
+        !targetProd.category.trim() ||
+        targetProd.category.trim().toLowerCase() === 'uncategorized' ||
+        targetProd.collectionIds.length === 0;
+
       const updatedProduct: Product = {
         ...targetProd,
-        collectionIds: [...targetProd.collectionIds, collectionId],
-        category: targetProd.category || targetCol?.name || 'Casual Shirts',
+        collectionIds: isUnassigned
+          ? [collectionId, ...targetProd.collectionIds.filter((id) => id !== collectionId)]
+          : [...targetProd.collectionIds, collectionId],
+        category: isUnassigned ? (targetCol?.name || targetProd.category) : targetProd.category,
       };
 
-      const commitLocal = () =>
+      const commitLocal = (finalProduct: Product) =>
         persist((prev) => ({
           ...prev,
-          products: prev.products.map((p) => (p.id === productId ? updatedProduct : p)),
+          products: prev.products.map((p) => (p.id === productId ? finalProduct : p)),
         }));
 
       if (supabase && isAdminAuthorized) {
         void upsertSupabaseProduct(updatedProduct)
-          .then(() => {
-            commitLocal();
-            showNotice('Product assigned to collection.');
+          .then((synced) => {
+            commitLocal({
+              ...updatedProduct,
+              category: synced.category,
+              collectionIds: synced.collectionIds,
+            });
+            showNotice(`Product assigned to ${synced.category}.`);
           })
           .catch((err) => {
             showNotice(
@@ -595,7 +611,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      commitLocal();
+      commitLocal(updatedProduct);
       showNotice('Product assigned to collection.');
     },
     [isAdminAuthorized, persist, showNotice, state.collections, state.products]
@@ -606,21 +622,35 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       const targetProd = state.products.find((p) => p.id === productId);
       if (!targetProd || !targetProd.collectionIds.includes(collectionId)) return;
 
+      const remainingIds = targetProd.collectionIds.filter((cid) => cid !== collectionId);
+      const removedCol = state.collections.find((c) => c.id === collectionId);
+      const wasPrimary =
+        targetProd.collectionIds[0] === collectionId ||
+        (removedCol && removedCol.name.trim().toLowerCase() === targetProd.category.trim().toLowerCase());
+      const nextPrimaryCol = remainingIds[0]
+        ? state.collections.find((c) => c.id === remainingIds[0])
+        : undefined;
+
       const updatedProduct: Product = {
         ...targetProd,
-        collectionIds: targetProd.collectionIds.filter((cid) => cid !== collectionId),
+        collectionIds: remainingIds,
+        category: wasPrimary ? (nextPrimaryCol?.name ?? 'Uncategorized') : targetProd.category,
       };
 
-      const commitLocal = () =>
+      const commitLocal = (finalProduct: Product) =>
         persist((prev) => ({
           ...prev,
-          products: prev.products.map((p) => (p.id === productId ? updatedProduct : p)),
+          products: prev.products.map((p) => (p.id === productId ? finalProduct : p)),
         }));
 
       if (supabase && isAdminAuthorized) {
         void upsertSupabaseProduct(updatedProduct)
-          .then(() => {
-            commitLocal();
+          .then((synced) => {
+            commitLocal({
+              ...updatedProduct,
+              category: synced.category,
+              collectionIds: synced.collectionIds,
+            });
             showNotice('Product removed from collection.');
           })
           .catch((err) => {
@@ -632,10 +662,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      commitLocal();
+      commitLocal(updatedProduct);
       showNotice('Product removed from collection.');
     },
-    [isAdminAuthorized, persist, showNotice, state.products]
+    [isAdminAuthorized, persist, showNotice, state.collections, state.products]
   );
 
   const saveStore = useCallback(

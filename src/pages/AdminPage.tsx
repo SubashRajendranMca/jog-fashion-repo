@@ -192,12 +192,40 @@ export function AdminPage() {
     [supabaseConnected, isAdminAuthorized, remoteEnquiries, state.enquiries]
   );
 
+  const orderedCollections = useMemo(
+    () =>
+      [...state.collections].sort(
+        (a, b) => (a.displayOrder ?? a.sortOrder ?? 0) - (b.displayOrder ?? b.sortOrder ?? 0)
+      ),
+    [state.collections]
+  );
+
+  const hasUncategorizedProducts = useMemo(
+    () =>
+      state.products.some(
+        (p) => !p.category.trim() || p.category.trim().toLowerCase() === 'uncategorized'
+      ),
+    [state.products]
+  );
+
   const filteredProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
+    const filterLower = productCategoryFilter.trim().toLowerCase();
+    const filterCol =
+      productCategoryFilter === 'All' || filterLower === 'uncategorized'
+        ? undefined
+        : orderedCollections.find((c) => c.name.trim().toLowerCase() === filterLower);
+
     return [...state.products]
       .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
       .filter((p) => {
-        const matchesCat = productCategoryFilter === 'All' || p.category === productCategoryFilter;
+        const pCatLower = p.category.trim().toLowerCase();
+        const matchesCat =
+          productCategoryFilter === 'All' ||
+          (filterLower === 'uncategorized'
+            ? !pCatLower || pCatLower === 'uncategorized'
+            : pCatLower === filterLower ||
+              (filterCol ? p.collectionIds.includes(filterCol.id) : false));
         const matchesStatus =
           productStatusFilter === 'all' ||
           (productStatusFilter === 'active' ? p.published : !p.published);
@@ -209,15 +237,7 @@ export function AdminPage() {
           p.category.toLowerCase().includes(q);
         return matchesCat && matchesStatus && matchesSearch;
       });
-  }, [state.products, productSearch, productCategoryFilter, productStatusFilter]);
-
-  const orderedCollections = useMemo(
-    () =>
-      [...state.collections].sort(
-        (a, b) => (a.displayOrder ?? a.sortOrder ?? 0) - (b.displayOrder ?? b.sortOrder ?? 0)
-      ),
-    [state.collections]
-  );
+  }, [state.products, orderedCollections, productSearch, productCategoryFilter, productStatusFilter]);
 
   const filteredEnquiries = useMemo(() => {
     const q = enquirySearch.trim().toLowerCase();
@@ -562,19 +582,33 @@ export function AdminPage() {
       uniqueSlug = `${baseSlug}-${suffix}`;
       suffix += 1;
     }
-    const matchedCol = state.collections.find((c) => c.name === editingProduct.category);
+    const normalizedCat = editingProduct.category.trim().toLowerCase();
+    const matchedCol =
+      normalizedCat && normalizedCat !== 'uncategorized'
+        ? orderedCollections.find(
+            (c) =>
+              c.name.trim().toLowerCase() === normalizedCat ||
+              c.slug.trim().toLowerCase() === normalizedCat.replace(/[^a-z0-9]+/g, '-')
+          )
+        : undefined;
+
+    // Always place the selected Primary Category's collection FIRST so collection_id matches
+    const nextCollectionIds = matchedCol
+      ? Array.from(
+          new Set([matchedCol.id, ...editingProduct.collectionIds.filter((id) => id !== matchedCol.id)])
+        )
+      : normalizedCat === 'uncategorized'
+        ? []
+        : editingProduct.collectionIds;
+
     setSavingProduct(true);
     try {
       const ok = await saveProduct({
         ...editingProduct,
         name: editingProduct.name.trim(),
         slug: uniqueSlug,
-        collectionIds:
-          editingProduct.collectionIds.length > 0
-            ? editingProduct.collectionIds
-            : matchedCol
-              ? [matchedCol.id]
-              : [],
+        category: matchedCol?.name ?? (editingProduct.category.trim() || 'Uncategorized'),
+        collectionIds: nextCollectionIds,
         visibilityStatus: editingProduct.published ? 'active' : 'hidden',
       });
       if (ok) {
@@ -1191,6 +1225,9 @@ export function AdminPage() {
                         {c.name}
                       </option>
                     ))}
+                    {hasUncategorizedProducts && (
+                      <option value="Uncategorized">Uncategorized</option>
+                    )}
                   </select>
                   <select
                     value={productStatusFilter}
@@ -1235,27 +1272,55 @@ export function AdminPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-ink">Primary Category</label>
-                      <select
-                        value={editingProduct.category}
-                        onChange={(e) => {
-                          const catName = e.target.value;
-                          const matched = state.collections.find((c) => c.name === catName);
-                          setEditingProduct({
-                            ...editingProduct,
-                            category: catName,
-                            collectionIds: matched
-                              ? Array.from(new Set([matched.id, ...editingProduct.collectionIds]))
-                              : editingProduct.collectionIds,
-                          });
-                        }}
-                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
-                      >
-                        {orderedCollections.map((c) => (
-                          <option key={c.id} value={c.name}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
+                      {(() => {
+                        const currentCat = editingProduct.category.trim();
+                        const matchedOption = orderedCollections.find(
+                          (c) => c.name.trim().toLowerCase() === currentCat.toLowerCase()
+                        );
+                        const selectValue = matchedOption?.name ?? (currentCat || 'Uncategorized');
+                        const needsExtraOption = !matchedOption;
+                        return (
+                          <select
+                            value={selectValue}
+                            onChange={(e) => {
+                              const catName = e.target.value;
+                              if (catName === 'Uncategorized') {
+                                setEditingProduct({
+                                  ...editingProduct,
+                                  category: 'Uncategorized',
+                                  collectionIds: [],
+                                });
+                                return;
+                              }
+                              const matched = orderedCollections.find(
+                                (c) => c.name.trim().toLowerCase() === catName.trim().toLowerCase()
+                              );
+                              setEditingProduct({
+                                ...editingProduct,
+                                category: matched?.name ?? catName,
+                                collectionIds: matched
+                                  ? Array.from(
+                                      new Set([
+                                        matched.id,
+                                        ...editingProduct.collectionIds.filter((id) => id !== matched.id),
+                                      ])
+                                    )
+                                  : editingProduct.collectionIds,
+                              });
+                            }}
+                            className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
+                          >
+                            {needsExtraOption && (
+                              <option value={selectValue}>{selectValue}</option>
+                            )}
+                            {orderedCollections.map((c) => (
+                              <option key={c.id} value={c.name}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        );
+                      })()}
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-ink">Reference / SKU (optional)</label>
@@ -1304,14 +1369,39 @@ export function AdminPage() {
                           <button
                             key={col.id}
                             type="button"
-                            onClick={() =>
-                              setEditingProduct({
-                                ...editingProduct,
-                                collectionIds: checked
-                                  ? editingProduct.collectionIds.filter((id) => id !== col.id)
-                                  : [...editingProduct.collectionIds, col.id],
-                              })
-                            }
+                            onClick={() => {
+                              if (checked) {
+                                const remainingIds = editingProduct.collectionIds.filter(
+                                  (id) => id !== col.id
+                                );
+                                const wasPrimary =
+                                  editingProduct.collectionIds[0] === col.id ||
+                                  editingProduct.category.trim().toLowerCase() ===
+                                    col.name.trim().toLowerCase();
+                                const nextPrimaryCol = remainingIds[0]
+                                  ? orderedCollections.find((c) => c.id === remainingIds[0])
+                                  : undefined;
+                                setEditingProduct({
+                                  ...editingProduct,
+                                  collectionIds: remainingIds,
+                                  category: wasPrimary
+                                    ? (nextPrimaryCol?.name ?? 'Uncategorized')
+                                    : editingProduct.category,
+                                });
+                              } else {
+                                const isCurrentlyEmpty =
+                                  !editingProduct.category.trim() ||
+                                  editingProduct.category.trim().toLowerCase() === 'uncategorized' ||
+                                  editingProduct.collectionIds.length === 0;
+                                setEditingProduct({
+                                  ...editingProduct,
+                                  collectionIds: isCurrentlyEmpty
+                                    ? [col.id, ...editingProduct.collectionIds.filter((id) => id !== col.id)]
+                                    : Array.from(new Set([...editingProduct.collectionIds, col.id])),
+                                  category: isCurrentlyEmpty ? col.name : editingProduct.category,
+                                });
+                              }
+                            }}
                             className={`border px-3 py-1.5 text-xs font-medium ${
                               checked
                                 ? 'border-ink bg-ink text-canvas'
@@ -1606,6 +1696,9 @@ export function AdminPage() {
                         </h3>
                         <p className="mt-1 text-[10.5px] text-ink-muted">
                           {product.images.length} images · {product.collectionIds.length} collection(s)
+                          {product.collectionIds.length === 0 && (
+                            <span className="ml-1 font-medium text-[#9A5B13]">· Unlinked</span>
+                          )}
                         </p>
                       </div>
                     </div>
@@ -1646,7 +1739,21 @@ export function AdminPage() {
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
-                          onClick={() => setEditingProduct(product)}
+                          onClick={() => {
+                            const matchedCol = product.collectionIds[0]
+                              ? orderedCollections.find((c) => c.id === product.collectionIds[0])
+                              : orderedCollections.find(
+                                  (c) =>
+                                    c.name.trim().toLowerCase() ===
+                                    product.category.trim().toLowerCase()
+                                );
+                            setEditingProduct({
+                              ...product,
+                              category:
+                                matchedCol?.name ?? (product.category.trim() || 'Uncategorized'),
+                              collectionIds: [...product.collectionIds],
+                            });
+                          }}
                           className="font-medium text-ink underline underline-offset-4"
                         >
                           Edit

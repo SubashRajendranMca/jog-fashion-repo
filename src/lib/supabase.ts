@@ -308,10 +308,11 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
     rawCollections = (colRes.data ?? []) as Record<string, unknown>[];
   }
 
-  const collections = rawCollections
+  const allCollections = rawCollections
     .map((r) => mapCollectionRow(r))
-    .filter((c) => includeHidden || c.visible)
     .sort((a, b) => (a.displayOrder ?? a.sortOrder ?? 0) - (b.displayOrder ?? b.sortOrder ?? 0));
+
+  const collections = allCollections.filter((c) => includeHidden || c.visible);
 
   // 2. Fetch products using the real product_images schema (image_url, NOT url)
   let rawProducts: Record<string, unknown>[] = [];
@@ -381,7 +382,13 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
     }
   }
 
-  const collectionMap = new Map(collections.map((c) => [c.id, c.name]));
+  // Build lookup from ALL collections (including hidden) so linked products never lose their category name
+  const collectionNameById = new Map<string, string>();
+  const collectionIdBySlug = new Map<string, string>();
+  for (const col of allCollections) {
+    collectionNameById.set(col.id, col.name);
+    collectionIdBySlug.set(col.slug.toLowerCase(), col.id);
+  }
 
   const products: Product[] = rawProducts
     .map((row) => {
@@ -404,22 +411,54 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
             ? separateImgs
             : directImgs;
 
-      const collectionId = typeof row.collection_id === 'string' ? row.collection_id : undefined;
-      const collectionIds = Array.isArray(row.collection_ids)
-        ? row.collection_ids.filter((id): id is string => typeof id === 'string')
-        : collectionId
-          ? [collectionId]
+      const rawCollectionId =
+        typeof row.collection_id === 'string'
+          ? row.collection_id.trim()
+          : typeof row.collection_id === 'number'
+            ? String(row.collection_id)
+            : '';
+      const rawCollectionIds = Array.isArray(row.collection_ids)
+        ? row.collection_ids
+            .map((id) => (typeof id === 'string' || typeof id === 'number' ? String(id).trim() : ''))
+            .filter(Boolean)
+        : rawCollectionId
+          ? [rawCollectionId]
           : [];
+      const collectionIds = Array.from(new Set(rawCollectionIds));
 
       const displayOrder =
         typeof row.display_order === 'number' ? row.display_order : undefined;
 
+      const joinedCollectionName =
+        row.collections &&
+        typeof row.collections === 'object' &&
+        typeof (row.collections as Record<string, unknown>).name === 'string'
+          ? String((row.collections as Record<string, unknown>).name).trim()
+          : '';
+
+      const primaryColName =
+        collectionIds
+          .map((id) => collectionNameById.get(id))
+          .find((name): name is string => Boolean(name)) ?? '';
+
+      const rawCategory = typeof row.category === 'string' ? row.category.trim() : '';
       const resolvedCategory =
-        typeof row.category === 'string' && row.category.trim()
-          ? row.category.trim()
-          : collectionIds[0]
-            ? (collectionMap.get(collectionIds[0]) ?? 'Casual Shirts')
-            : 'Casual Shirts';
+        rawCategory && rawCategory.toLowerCase() !== 'uncategorized'
+          ? rawCategory
+          : primaryColName || joinedCollectionName || 'Uncategorized';
+
+      // If category exists and matches a collection when collection_id is empty, surface that link cleanly
+      if (collectionIds.length === 0 && resolvedCategory !== 'Uncategorized') {
+        const normSlug = resolvedCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const bySlug = collectionIdBySlug.get(normSlug);
+        const byName = allCollections.find(
+          (c) => c.name.trim().toLowerCase() === resolvedCategory.toLowerCase()
+        )?.id;
+        const inferredId = byName ?? bySlug;
+        if (inferredId) {
+          collectionIds.push(inferredId);
+        }
+      }
 
       return {
         id: String(row.id),
@@ -451,31 +490,167 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
   return { collections, products, warnings: warnings.length > 0 ? warnings : undefined };
 }
 
-export async function upsertSupabaseProduct(product: Product): Promise<void> {
+function extractMissingColumnName(message: string): string | null {
+  // PostgREST schema cache format: Could not find the 'category' column of 'products' in the schema cache
+  const postgrestMatch = message.match(/could not find the ['"]?([a-zA-Z0-9_]+)['"]? column/i);
+  if (postgrestMatch?.[1]) return postgrestMatch[1];
+  // Postgres format: column "category" of relation "products" does not exist
+  const pgMatch = message.match(/column ['"]?(?:[a-zA-Z0-9_]+\.)?([a-zA-Z0-9_]+)['"]? (?:of relation ['"]?[a-zA-Z0-9_]+['"]? )?does not exist/i);
+  if (pgMatch?.[1]) return pgMatch[1];
+  return null;
+}
+
+function normalizeCollectionKey(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+async function resolveRemoteCollection(
+  client: SupabaseClient,
+  preferredIds: string[],
+  categoryName: string
+): Promise<{ id: string; name: string } | null> {
+  const { data, error } = await client.from('collections').select('id, slug, name');
+  if (error) {
+    throw new Error(
+      `Could not verify Supabase collection "${categoryName}": ${error.message}`
+    );
+  }
+  if (!Array.isArray(data)) {
+    return null;
+  }
+
+  const rows = data.map((r) => ({
+    id: String((r as Record<string, unknown>).id ?? ''),
+    slug: String((r as Record<string, unknown>).slug ?? ''),
+    name: String((r as Record<string, unknown>).name ?? ''),
+  })).filter((r) => r.id);
+
+  // 1. Exact ID match (prefer index 0)
+  for (const pid of preferredIds) {
+    const cleanId = pid.trim();
+    if (!cleanId) continue;
+    const byId = rows.find((r) => r.id === cleanId);
+    if (byId) return { id: byId.id, name: byId.name };
+  }
+
+  // 2. Match by slug or normalized name from categoryName
+  const cleanCategory = categoryName.trim();
+  const catLower = cleanCategory.toLowerCase();
+  const catKey = normalizeCollectionKey(cleanCategory);
+  if (cleanCategory && catLower !== 'uncategorized') {
+    const byName = rows.find((r) => r.name.trim().toLowerCase() === catLower);
+    if (byName) return { id: byName.id, name: byName.name };
+    const bySlug = rows.find(
+      (r) =>
+        r.slug.trim().toLowerCase() === catKey ||
+        normalizeCollectionKey(r.name) === catKey
+    );
+    if (bySlug) return { id: bySlug.id, name: bySlug.name };
+  }
+
+  // 3. Fallback: match preferredId against remote slug
+  for (const pid of preferredIds) {
+    const pKey = normalizeCollectionKey(pid);
+    if (!pKey) continue;
+    const bySlug = rows.find(
+      (r) =>
+        r.slug.trim().toLowerCase() === pKey ||
+        normalizeCollectionKey(r.slug) === pKey
+    );
+    if (bySlug) return { id: bySlug.id, name: bySlug.name };
+  }
+
+  return null;
+}
+
+export async function upsertSupabaseProduct(
+  product: Product
+): Promise<{ category: string; collectionIds: string[] }> {
   if (!supabase) throw new Error('Supabase is not configured.');
   const cleanImages = Array.from(
     new Set(product.images.map((u) => u.trim()).filter(Boolean))
   );
 
-  const payload = {
+  const requestedCategory = product.category.trim();
+  const wantsCollection =
+    product.collectionIds.length > 0 ||
+    (requestedCategory.length > 0 && requestedCategory.toLowerCase() !== 'uncategorized');
+
+  const resolvedRemoteCol = wantsCollection
+    ? await resolveRemoteCollection(supabase, product.collectionIds, requestedCategory)
+    : null;
+
+  if (wantsCollection && !resolvedRemoteCol) {
+    const targetLabel = requestedCategory || product.collectionIds[0] || 'selected collection';
+    throw new Error(
+      `Collection "${targetLabel}" was not found in Supabase. Open Admin → Collections, save "${targetLabel}", then update this product again.`
+    );
+  }
+
+  const resolvedCollectionId = resolvedRemoteCol?.id ?? null;
+  const resolvedCategoryName =
+    resolvedRemoteCol?.name ||
+    (requestedCategory && requestedCategory.toLowerCase() !== 'uncategorized'
+      ? requestedCategory
+      : 'Uncategorized');
+
+  const reconciledCollectionIds = resolvedCollectionId
+    ? Array.from(new Set([resolvedCollectionId, ...product.collectionIds.filter((id) => id === resolvedCollectionId)]))
+    : [];
+
+  // Keep full payload with category + optional metadata; retry stripping ONLY genuinely missing columns
+  const payload: Record<string, unknown> = {
     id: product.id,
     slug: product.slug,
     name: product.name,
     description: product.description ?? '',
-    collection_id: product.collectionIds[0] ?? null,
+    collection_id: resolvedCollectionId,
+    category: resolvedCategoryName === 'Uncategorized' ? null : resolvedCategoryName,
     visibility_status: product.published ? 'active' : 'hidden',
     display_order: product.displayOrder ?? 0,
+    sku: product.sku?.trim() || null,
+    sizes: product.sizes ?? [],
+    colours: product.colours ?? [],
+    featured: Boolean(product.featured),
+    is_new_arrival: Boolean(product.isNewArrival),
+    composition: product.composition?.trim() || null,
+    fit_note: product.fitNote?.trim() || null,
+    care_note: product.careNote?.trim() || null,
   };
 
-  let { error } = await supabase.from('products').upsert(payload, { onConflict: 'id' });
-  // If collection_id is not yet synced into Supabase collections table, warn or save unlinked
-  if (error && /foreign key|collection_id/i.test(error.message) && payload.collection_id) {
-    const retry = await supabase
-      .from('products')
-      .upsert({ ...payload, collection_id: null }, { onConflict: 'id' });
-    error = retry.error;
+  const REQUIRED_COLUMNS = new Set(['id', 'slug', 'name', 'collection_id']);
+  let lastError: { message: string } | null = null;
+
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const { error } = await supabase.from('products').upsert(payload, { onConflict: 'id' });
+    if (!error) {
+      lastError = null;
+      break;
+    }
+    lastError = error;
+
+    // Never silently drop collection_id on FK error — surface the real error clearly
+    if (/foreign key/i.test(error.message)) {
+      throw new Error(
+        `Could not link product to collection "${resolvedCategoryName}" (${error.message}). Confirm the collection exists in Supabase.`
+      );
+    }
+
+    const missingCol = extractMissingColumnName(error.message);
+    if (missingCol && missingCol in payload && !REQUIRED_COLUMNS.has(missingCol)) {
+      delete payload[missingCol];
+      continue;
+    }
+    break;
   }
-  if (error) throw new Error(`Failed to save product: ${error.message}`);
+
+  if (lastError) {
+    throw new Error(`Failed to save product: ${lastError.message}`);
+  }
 
   // Snapshot existing image rows before replacing so failed inserts can restore them
   const { data: existingRows } = await supabase
@@ -512,6 +687,11 @@ export async function upsertSupabaseProduct(product: Product): Promise<void> {
       throw new Error(`Product saved, but images failed to sync: ${imgErr.message}`);
     }
   }
+
+  return {
+    category: resolvedCategoryName,
+    collectionIds: reconciledCollectionIds,
+  };
 }
 
 export async function deleteSupabaseProduct(productId: string): Promise<void> {

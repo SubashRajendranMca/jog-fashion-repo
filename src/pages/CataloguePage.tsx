@@ -73,7 +73,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
     const add = (name: string) => {
       const trimmed = name.trim();
       const key = trimmed.toLowerCase();
-      if (!trimmed || seen.has(key)) return;
+      if (!trimmed || key === 'uncategorized' || seen.has(key)) return;
       seen.add(key);
       list.push(trimmed);
     };
@@ -149,10 +149,17 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const catLower = selectedCategory.trim().toLowerCase();
+    const activeCollection =
+      selectedCategory === 'All'
+        ? undefined
+        : state.collections.find((c) => c.name.trim().toLowerCase() === catLower);
+
     const list = publishedProducts.filter((product) => {
       const matchesCategory =
         selectedCategory === 'All' ||
-        product.category.trim().toLowerCase() === selectedCategory.trim().toLowerCase();
+        product.category.trim().toLowerCase() === catLower ||
+        (activeCollection ? product.collectionIds.includes(activeCollection.id) : false);
       const matchesSearch =
         !q ||
         product.name.toLowerCase().includes(q) ||
@@ -171,7 +178,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
       return [...list].sort((a, b) => a.name.localeCompare(b.name));
     }
     return list;
-  }, [publishedProducts, selectedCategory, searchQuery, sortBy]);
+  }, [publishedProducts, state.collections, selectedCategory, searchQuery, sortBy]);
 
   if (productSlug) {
     const product = activeProduct;
@@ -196,7 +203,12 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
     const currentImage = product.images[safeIdx];
     const currentColourName = selectedColour ?? product.colours[0]?.name ?? '';
     const related = publishedProducts
-      .filter((p) => p.id !== product.id && p.category === product.category)
+      .filter(
+        (p) =>
+          p.id !== product.id &&
+          (p.category.trim().toLowerCase() === product.category.trim().toLowerCase() ||
+            p.collectionIds.some((cid) => product.collectionIds.includes(cid)))
+      )
       .slice(0, 3);
 
     const parentCollection = state.collections.find(
