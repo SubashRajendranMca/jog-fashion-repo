@@ -568,8 +568,13 @@ async function resolveRemoteCollection(
 }
 
 export async function upsertSupabaseProduct(
-  product: Product
-): Promise<{ category: string; collectionIds: string[] }> {
+  product: Product,
+  collectionHint?: Collection
+): Promise<{
+  category: string;
+  collectionIds: string[];
+  syncedCollection?: Collection;
+}> {
   if (!supabase) throw new Error('Supabase is not configured.');
   const cleanImages = Array.from(
     new Set(product.images.map((u) => u.trim()).filter(Boolean))
@@ -580,15 +585,64 @@ export async function upsertSupabaseProduct(
     product.collectionIds.length > 0 ||
     (requestedCategory.length > 0 && requestedCategory.toLowerCase() !== 'uncategorized');
 
-  const resolvedRemoteCol = wantsCollection
+  let resolvedRemoteCol = wantsCollection
     ? await resolveRemoteCollection(supabase, product.collectionIds, requestedCategory)
     : null;
+  let syncedCollection: Collection | undefined;
 
+  // Auto-sync the missing collection into Supabase so admins never hit a dead end
   if (wantsCollection && !resolvedRemoteCol) {
-    const targetLabel = requestedCategory || product.collectionIds[0] || 'selected collection';
-    throw new Error(
-      `Collection "${targetLabel}" was not found in Supabase. Open Admin → Collections, save "${targetLabel}", then update this product again.`
-    );
+    const fallbackName =
+      collectionHint?.name?.trim() ||
+      (requestedCategory && requestedCategory.toLowerCase() !== 'uncategorized'
+        ? requestedCategory
+        : 'Collection');
+    const fallbackSlug =
+      collectionHint?.slug?.trim() ||
+      normalizeCollectionKey(fallbackName) ||
+      `collection-${Date.now().toString(36)}`;
+    const fallbackId =
+      collectionHint?.id?.trim() ||
+      product.collectionIds[0]?.trim() ||
+      `col-${fallbackSlug}`;
+
+    const collectionToSync: Collection = collectionHint
+      ? {
+          ...collectionHint,
+          id: fallbackId,
+          slug: fallbackSlug,
+          name: fallbackName,
+        }
+      : {
+          id: fallbackId,
+          slug: fallbackSlug,
+          name: fallbackName,
+          headline: fallbackName,
+          shortDescription: '',
+          editorialStory: '',
+          galleryImages: [],
+          visible: true,
+          featured: true,
+          sortOrder: 1,
+          displayOrder: 1,
+        };
+
+    try {
+      const savedCol = await upsertSupabaseCollection(collectionToSync);
+      resolvedRemoteCol = { id: savedCol.id, name: savedCol.name };
+      syncedCollection = {
+        ...collectionToSync,
+        id: savedCol.id,
+        slug: savedCol.slug,
+        name: savedCol.name,
+      };
+    } catch (syncErr) {
+      throw new Error(
+        `Collection "${fallbackName}" does not exist in Supabase and could not be created automatically: ${
+          syncErr instanceof Error ? syncErr.message : 'Unknown error'
+        }`
+      );
+    }
   }
 
   const resolvedCollectionId = resolvedRemoteCol?.id ?? null;
@@ -598,9 +652,7 @@ export async function upsertSupabaseProduct(
       ? requestedCategory
       : 'Uncategorized');
 
-  const reconciledCollectionIds = resolvedCollectionId
-    ? Array.from(new Set([resolvedCollectionId, ...product.collectionIds.filter((id) => id === resolvedCollectionId)]))
-    : [];
+  const reconciledCollectionIds = resolvedCollectionId ? [resolvedCollectionId] : [];
 
   // Keep full payload with category + optional metadata; retry stripping ONLY genuinely missing columns
   const payload: Record<string, unknown> = {
@@ -691,6 +743,7 @@ export async function upsertSupabaseProduct(
   return {
     category: resolvedCategoryName,
     collectionIds: reconciledCollectionIds,
+    syncedCollection,
   };
 }
 
@@ -701,29 +754,77 @@ export async function deleteSupabaseProduct(productId: string): Promise<void> {
   if (error) throw new Error(`Failed to delete product: ${error.message}`);
 }
 
-export async function upsertSupabaseCollection(collection: Collection): Promise<void> {
+export async function upsertSupabaseCollection(
+  collection: Collection
+): Promise<{ id: string; slug: string; name: string }> {
   if (!supabase) throw new Error('Supabase is not configured.');
-  const basePayload = {
+
+  const payload: Record<string, unknown> = {
     id: collection.id,
-    slug: collection.slug,
+    slug: collection.slug || normalizeCollectionKey(collection.name),
     name: collection.name,
-    short_description: collection.shortDescription,
-    editorial_story: collection.editorialStory,
+    headline: collection.headline,
+    short_description: collection.shortDescription ?? '',
+    editorial_story: collection.editorialStory ?? '',
     cover_image: collection.coverImage ?? null,
     visibility_status: collection.visible ? 'active' : 'hidden',
     display_order: collection.displayOrder ?? collection.sortOrder ?? 0,
   };
-  const { error } = await supabase
-    .from('collections')
-    .upsert({ ...basePayload, headline: collection.headline }, { onConflict: 'id' });
-  if (error) {
-    if (error.message.toLowerCase().includes('headline')) {
-      const retry = await supabase.from('collections').upsert(basePayload, { onConflict: 'id' });
-      if (retry.error) throw new Error(`Failed to save collection: ${retry.error.message}`);
-      return;
+
+  let onConflictCol: 'id' | 'slug' = 'id';
+  let usePlainInsert = false;
+  let lastError: { message: string } | null = null;
+
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const query = usePlainInsert
+      ? supabase.from('collections').insert(payload).select('id, slug, name').maybeSingle()
+      : supabase
+          .from('collections')
+          .upsert(payload, { onConflict: onConflictCol })
+          .select('id, slug, name')
+          .maybeSingle();
+
+    const { data, error } = await query;
+    if (!error) {
+      const row = (data ?? {}) as Record<string, unknown>;
+      return {
+        id: String(row.id ?? collection.id),
+        slug: String(row.slug ?? payload.slug ?? collection.slug),
+        name: String(row.name ?? collection.name),
+      };
     }
-    throw new Error(`Failed to save collection: ${error.message}`);
+
+    lastError = error;
+    const msg = error.message || '';
+
+    // Handle Supabase collections tables whose `id` column is UUID instead of text
+    if (/invalid input syntax for type uuid/i.test(msg) && 'id' in payload) {
+      delete payload.id;
+      onConflictCol = 'slug';
+      continue;
+    }
+
+    // Handle missing unique constraint on `slug` when upserting without `id`
+    if (
+      /no unique or exclusion constraint matching the ON CONFLICT/i.test(msg) &&
+      onConflictCol === 'slug' &&
+      !usePlainInsert
+    ) {
+      usePlainInsert = true;
+      continue;
+    }
+
+    // Strip only genuinely missing optional columns
+    const missingCol = extractMissingColumnName(msg);
+    if (missingCol && missingCol in payload && missingCol !== 'name' && missingCol !== 'slug') {
+      delete payload[missingCol];
+      continue;
+    }
+
+    break;
   }
+
+  throw new Error(`Failed to save collection: ${lastError?.message ?? 'Unknown error'}`);
 }
 
 export async function deleteSupabaseCollection(collectionId: string): Promise<void> {
