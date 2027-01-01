@@ -34,7 +34,7 @@
   --color-sand: #c9bfb0;
   --color-obsidian: #141412;
   --jog-ease: cubic-bezier(0.19, 1, 0.22, 1);
-  --header-height: 76px;
+  --header-height: 58px;
 }
 
 @layer base {
@@ -43,7 +43,7 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-size: calc(16px * var(--font-scale, 1));
-    scroll-padding-top: calc(var(--header-height) + 16px);
+    scroll-padding-top: calc(var(--header-height) + 12px);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -67,7 +67,7 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    line-height: 1.65;
+    line-height: 1.55;
     transition: background-color 280ms ease, color 280ms ease;
   }
 
@@ -75,7 +75,7 @@
   article[id],
   h1[id],
   h2[id] {
-    scroll-margin-top: calc(var(--header-height) + 20px);
+    scroll-margin-top: calc(var(--header-height) + 16px);
   }
 
   h1,
@@ -111,54 +111,54 @@
 
 .type-monumental {
   font-family: var(--font-display);
-  font-size: clamp(2.85rem, 6.8vw, 6.4rem);
-  line-height: 0.96;
-  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 3.8vw, 3.35rem);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
   font-weight: 400;
 }
 
 .type-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.45rem, 5.2vw, 4.85rem);
-  line-height: 0.98;
-  letter-spacing: -0.028em;
+  font-size: clamp(1.85rem, 3.4vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.026em;
   font-weight: 400;
 }
 
 .type-page {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.2vw, 3.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.024em;
+  font-size: clamp(1.55rem, 2.5vw, 2.3rem);
+  line-height: 1.08;
+  letter-spacing: -0.022em;
   font-weight: 400;
 }
 
 .type-section {
   font-family: var(--font-display);
-  font-size: clamp(1.65rem, 2.8vw, 2.6rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.25rem, 1.85vw, 1.75rem);
+  line-height: 1.14;
+  letter-spacing: -0.018em;
   font-weight: 400;
 }
 
 .type-product {
   font-family: var(--font-sans);
-  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  font-size: clamp(0.875rem, 0.94vw, 0.95rem);
   line-height: 1.35;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
   font-weight: 500;
 }
 
 .type-body {
   font-family: var(--font-sans);
-  font-size: clamp(0.95rem, 1.02vw, 1.05rem);
-  line-height: 1.72;
+  font-size: clamp(0.85rem, 0.9vw, 0.92rem);
+  line-height: 1.62;
   font-weight: 400;
 }
 
 .type-label {
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   line-height: 1.3;
   letter-spacing: 0.14em;
   font-weight: 600;
@@ -167,7 +167,7 @@
 
 .type-meta {
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   line-height: 1.4;
   letter-spacing: 0.02em;
   font-weight: 500;

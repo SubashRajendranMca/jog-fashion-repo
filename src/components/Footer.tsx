@@ -12,34 +12,34 @@ export function Footer() {
 
   return (
     <footer className="jog-footer relative overflow-hidden bg-[#141412] text-[#FBF9F4]">
-      <div className="mx-auto max-w-[1440px] px-5 pt-20 pb-10 sm:px-8 lg:px-14 lg:pt-28">
+      <div className="mx-auto max-w-[1280px] px-4 pt-12 pb-7 sm:px-6 lg:px-10 lg:pt-16">
         {/* Top Brand & Action Band */}
-        <div className="grid grid-cols-1 gap-10 border-b border-[#FBF9F4]/14 pb-14 lg:grid-cols-12 lg:items-end">
+        <div className="grid grid-cols-1 gap-8 border-b border-[#FBF9F4]/14 pb-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="type-label text-[#FF4D0D]">
               {content.brandName} · {content.fullName}
             </p>
-            <h2 className="mt-3 max-w-[16ch] font-display text-[clamp(2rem,3.6vw,3.35rem)] leading-[1.04] font-normal text-[#FBF9F4]">
+            <h2 className="mt-2.5 max-w-[18ch] font-display text-[clamp(1.6rem,2.6vw,2.35rem)] leading-[1.06] font-normal text-[#FBF9F4]">
               Experience the collection in store across Tamil Nadu.
             </h2>
-            <p className="mt-4 max-w-[48ch] text-[15px] leading-relaxed text-[#C9BFB0]">
+            <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-[#C9BFB0]">
               Men&apos;s clothing focused on Casual Shirts, Cotton Trousers, and Denim, presented through our four physical retail stores.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
+          <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
             <button
               type="button"
               onClick={() => openEnquiryModal({ enquiryType: 'General Enquiry' })}
-              className="group jog-btn-accent inline-flex min-h-[48px] items-center gap-2.5 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+              className="group jog-btn-accent inline-flex min-h-[40px] items-center gap-2 px-5 font-sans text-[10.5px] font-semibold tracking-[0.13em] uppercase"
             >
               <span>Enquire Now</span>
-              <ArrowUpRight className="jog-arrow h-4 w-4" strokeWidth={2} />
+              <ArrowUpRight className="jog-arrow h-3.5 w-3.5" strokeWidth={2} />
             </button>
             <button
               type="button"
               onClick={() => navigate('/stores')}
-              className="jog-btn-light-outline inline-flex min-h-[48px] items-center gap-2 px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+              className="jog-btn-light-outline inline-flex min-h-[40px] items-center gap-2 px-5 font-sans text-[10.5px] font-semibold tracking-[0.13em] uppercase"
             >
               <span>Find a Store</span>
             </button>
@@ -47,11 +47,11 @@ export function Footer() {
         </div>
 
         {/* Navigation & Stores Grid */}
-        <div className="grid grid-cols-1 gap-12 py-14 lg:grid-cols-12">
-          <div className="grid grid-cols-2 gap-8 lg:col-span-5">
+        <div className="grid grid-cols-1 gap-10 py-10 lg:grid-cols-12">
+          <div className="grid grid-cols-2 gap-6 lg:col-span-5">
             <div>
               <h3 className="type-label text-[#8B867D]">Collections</h3>
-              <ul className="mt-5 space-y-3 text-[15px] text-[#FBF9F4]/86">
+              <ul className="mt-3.5 space-y-2 text-[13.5px] text-[#FBF9F4]/86">
                 {visibleCollections.map((col) => (
                   <li key={col.id}>
                     <button
@@ -77,7 +77,7 @@ export function Footer() {
 
             <div>
               <h3 className="type-label text-[#8B867D]">Brand</h3>
-              <ul className="mt-5 space-y-3 text-[15px] text-[#FBF9F4]/86">
+              <ul className="mt-3.5 space-y-2 text-[13.5px] text-[#FBF9F4]/86">
                 <li>
                   <button
                     type="button"
@@ -165,12 +165,12 @@ export function Footer() {
                     className="group block w-full text-left"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-[1.2rem] text-[#FBF9F4] transition-colors group-hover:text-[#FF4D0D]">
+                      <span className="font-display text-[1.05rem] text-[#FBF9F4] transition-colors group-hover:text-[#FF4D0D]">
                         {store.name}
                       </span>
-                      <ArrowUpRight className="jog-arrow h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                      <ArrowUpRight className="jog-arrow h-3.5 w-3.5 shrink-0 text-[#FF4D0D]" />
                     </div>
-                    <p className="mt-1 text-[13px] leading-relaxed text-[#8B867D]">
+                    <p className="mt-1 text-[12px] leading-relaxed text-[#8B867D]">
                       {store.landmark}, {store.locality}, {store.district}
                     </p>
                   </button>
@@ -180,27 +180,27 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Oversized Bodoni Moda Wordmark Reveal */}
-        <div className="overflow-hidden border-t border-[#FBF9F4]/14 pt-8 pb-5">
+        {/* Editorial Bodoni Moda Wordmark Reveal */}
+        <div className="overflow-hidden border-t border-[#FBF9F4]/14 pt-6 pb-4">
           <motion.div
-            initial={prefersReduced ? false : { y: 48, opacity: 0.2 }}
+            initial={prefersReduced ? false : { y: 36, opacity: 0.2 }}
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+            transition={{ duration: 0.8, ease: EDITORIAL_EASE }}
             aria-hidden="true"
             className="flex select-none items-baseline justify-between gap-4"
           >
-            <span className="font-display text-[clamp(4.5rem,17vw,14rem)] leading-[0.8] font-medium tracking-[0.02em] text-[#FBF9F4]">
+            <span className="font-display text-[clamp(3rem,9.5vw,7.5rem)] leading-[0.82] font-medium tracking-[0.02em] text-[#FBF9F4]">
               JOG
             </span>
-            <span className="hidden font-display text-[clamp(1.25rem,3vw,2.6rem)] italic text-[#FBF9F4]/40 sm:inline">
+            <span className="hidden font-display text-[clamp(1rem,2vw,1.75rem)] italic text-[#FBF9F4]/40 sm:inline">
               John O&apos; Groats
             </span>
           </motion.div>
         </div>
 
         {/* Legal & Discreet Admin Link */}
-        <div className="flex flex-col gap-3 border-t border-[#FBF9F4]/14 pt-5 text-[13px] text-[#8B867D] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-[#FBF9F4]/14 pt-4 text-[12px] text-[#8B867D] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} JOG – John O&apos; Groats. Tamil Nadu, India.</p>
           <div className="flex items-center gap-6">
             <button

@@ -118,7 +118,7 @@ export function FloatingCollectionNav({
             role="dialog"
             aria-modal="true"
             aria-label="JOG Editorial Navigation"
-            className="fixed right-4 bottom-24 left-4 z-50 mx-auto max-w-[780px] border border-[#FBF9F4]/14 bg-[#141412] p-6 text-[#FBF9F4] shadow-2xl sm:right-6 sm:left-6 sm:p-8"
+            className="fixed right-4 bottom-20 left-4 z-50 mx-auto max-w-[660px] border border-[#FBF9F4]/14 bg-[#141412] p-5 text-[#FBF9F4] shadow-2xl sm:right-6 sm:left-6 sm:p-6"
           >
             <div className="flex items-center justify-between border-b border-[#FBF9F4]/12 pb-4">
               <span className="font-sans text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8B867D]">
@@ -228,14 +228,14 @@ export function FloatingCollectionNav({
       </AnimatePresence>
 
       {/* Compact Floating Bottom-Center Contextual Navigator Pill */}
-      <div className="pointer-events-none fixed right-0 bottom-5 left-0 z-40 flex justify-center px-4 sm:bottom-6">
+      <div className="pointer-events-none fixed right-0 bottom-4 left-0 z-40 flex justify-center px-4 sm:bottom-5">
         <motion.nav
           aria-label="Collection navigator"
           onMouseEnter={() => setExpanded(true)}
           onMouseLeave={() => setExpanded(false)}
           layout
           transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-          className="pointer-events-auto flex h-[54px] items-center gap-1.5 rounded-full border border-[#FBF9F4]/14 bg-[#181715]/95 px-2 text-[#FBF9F4] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          className="pointer-events-auto flex h-[46px] items-center gap-1 rounded-full border border-[#FBF9F4]/14 bg-[#181715]/95 px-1.5 text-[#FBF9F4] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md"
         >
           {showBack && onBack && (
             <button
@@ -267,9 +267,9 @@ export function FloatingCollectionNav({
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-label={`Active collection: ${activeItem.label}. Open menu.`}
-            className="flex min-w-0 items-center gap-3 rounded-full py-1 pr-3 pl-1 text-left transition-colors hover:bg-[#FBF9F4]/8"
+            className="flex min-w-0 items-center gap-2.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-left transition-colors hover:bg-[#FBF9F4]/8"
           >
-            <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[#2A2926]">
+            <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[#2A2926]">
               <AnimatePresence mode="popLayout">
                 {activeItem.thumbnail && (
                   <motion.img
@@ -286,19 +286,19 @@ export function FloatingCollectionNav({
               </AnimatePresence>
             </span>
 
-            <span className="min-w-0 pr-1">
+            <span className="min-w-0 pr-0.5">
               {contextLabel && (
-                <span className="block text-[9.5px] leading-none font-medium tracking-[0.12em] uppercase text-[#8B867D]">
+                <span className="block text-[9px] leading-none font-medium tracking-[0.12em] uppercase text-[#8B867D]">
                   {contextLabel}
                 </span>
               )}
-              <span className="block max-w-[140px] truncate whitespace-nowrap font-sans text-[12.5px] font-semibold tracking-[0.02em] text-[#FBF9F4]">
+              <span className="block max-w-[125px] truncate whitespace-nowrap font-sans text-[11.5px] font-semibold tracking-[0.02em] text-[#FBF9F4]">
                 {activeItem.label}
               </span>
             </span>
 
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FBF9F4]/10 text-[#FBF9F4]/85">
-              {menuOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FBF9F4]/10 text-[#FBF9F4]/85">
+              {menuOpen ? <X className="h-3 w-3" /> : <Menu className="h-3 w-3" />}
             </span>
           </button>
 

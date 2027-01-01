@@ -177,15 +177,15 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
     const product = activeProduct;
     if (!product) {
       return (
-        <main className="mx-auto max-w-[1440px] px-5 pt-36 pb-28 sm:px-8 lg:px-14">
+        <main className="mx-auto max-w-[1280px] px-4 pt-24 pb-16 sm:px-6 lg:px-10">
           <p className="type-label text-ink-muted">Catalogue</p>
-          <h1 className="type-page mt-3 text-ink">Garment not found</h1>
+          <h1 className="type-page mt-2.5 text-ink">Garment not found</h1>
           <button
             type="button"
             onClick={() => navigate('/catalogue')}
-            className="jog-btn-secondary mt-8 inline-flex min-h-[48px] items-center gap-2 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+            className="jog-btn-secondary mt-6 inline-flex min-h-[40px] items-center gap-2 px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to Catalogue
           </button>
         </main>
@@ -206,31 +206,31 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
     );
 
     return (
-      <main className="bg-canvas pt-[76px] text-ink">
-        <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-14 lg:py-12">
-          <div className="mb-8 flex items-center justify-between gap-4 border-b border-line pb-4">
+      <main className="bg-canvas pt-[58px] text-ink">
+        <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+          <div className="mb-6 flex items-center justify-between gap-4 border-b border-line pb-3">
             <button
               type="button"
               onClick={() => navigate('/catalogue')}
-              className="inline-flex min-h-[44px] items-center gap-2 font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink-muted transition-colors hover:text-[#C23500]"
+              className="inline-flex min-h-[36px] items-center gap-1.5 font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-ink-muted transition-colors hover:text-[#C23500]"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               Back to Catalogue
             </button>
             {parentCollection && (
               <button
                 type="button"
                 onClick={() => navigate(`/collections/${parentCollection.slug}`)}
-                className="jog-link-underline min-h-[44px] font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+                className="jog-link-underline min-h-[36px] font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-ink"
               >
                 {parentCollection.name}
               </button>
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Editorial Garment Gallery */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <div className="relative overflow-hidden bg-[#E4DFD5]">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -243,7 +243,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                     <MediaFrame
                       src={currentImage}
                       alt={`${product.name} — view ${safeIdx + 1}`}
-                      aspectClassName="aspect-[3/4]"
+                      aspectClassName="aspect-[4/5] lg:max-h-[72vh]"
                       imgClassName={getProductFocusClass(product.category, safeIdx > 0)}
                       loading="eager"
                       fallbackTitle={product.name}
@@ -255,17 +255,17 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                   <button
                     type="button"
                     onClick={() => setLightboxOpen(true)}
-                    className="absolute right-4 bottom-4 inline-flex min-h-[44px] items-center gap-2 bg-[#141412]/90 px-4 font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-[#FBF9F4] transition-colors hover:bg-[#FF4D0D] hover:text-[#141412]"
+                    className="absolute right-3 bottom-3 inline-flex min-h-[36px] items-center gap-1.5 bg-[#141412]/90 px-3.5 font-sans text-[10.5px] font-semibold tracking-[0.12em] uppercase text-[#FBF9F4] transition-colors hover:bg-[#FF4D0D] hover:text-[#141412]"
                     aria-label="Enlarge garment photograph"
                   >
-                    <ZoomIn className="h-4 w-4" />
+                    <ZoomIn className="h-3.5 w-3.5" />
                     Inspect
                   </button>
                 )}
               </div>
 
               {product.images.length > 1 && (
-                <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
+                <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
                   {product.images.map((img, i) => (
                     <button
                       key={`${product.id}-thumb-${i}`}
@@ -281,7 +281,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                       <MediaFrame
                         src={img}
                         alt={`${product.name} view ${i + 1}`}
-                        aspectClassName="aspect-[3/4]"
+                        aspectClassName="aspect-[4/5]"
                         imgClassName={getProductFocusClass(product.category, i > 0)}
                       />
                     </button>
@@ -291,8 +291,8 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
             </div>
 
             {/* Sticky Editorial Specification Column */}
-            <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-28">
+            <div className="lg:col-span-6">
+              <div className="lg:sticky lg:top-20">
                 <div className="flex flex-wrap items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#C23500]">
                   <span>{product.category}</span>
                   {product.sku && (
@@ -303,21 +303,21 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                   )}
                 </div>
 
-                <h1 className="type-page mt-3 text-ink">{product.name}</h1>
+                <h1 className="type-page mt-2.5 text-ink">{product.name}</h1>
 
                 {product.description && (
-                  <p className="type-body mt-5 text-ink-muted">{product.description}</p>
+                  <p className="type-body mt-3.5 text-ink-muted">{product.description}</p>
                 )}
 
                 {product.colours.length > 0 && (
-                  <div className="mt-8 border-t border-line pt-6">
-                    <div className="flex items-center justify-between text-[13px]">
+                  <div className="mt-6 border-t border-line pt-4">
+                    <div className="flex items-center justify-between text-[12.5px]">
                       <span className="type-label text-ink-muted">Colour</span>
                       <span className="font-sans font-semibold text-ink">
                         {currentColourName}
                       </span>
                     </div>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
+                    <div className="mt-2.5 flex flex-wrap gap-2">
                       {product.colours.map((colour) => {
                         const isSelected = currentColourName === colour.name;
                         return (
@@ -325,14 +325,14 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                             key={colour.name}
                             type="button"
                             onClick={() => setSelectedColour(colour.name)}
-                            className={`inline-flex min-h-[42px] items-center gap-2.5 border px-3.5 text-[13px] transition-colors ${
+                            className={`inline-flex min-h-[34px] items-center gap-2 border px-3 text-[12px] transition-colors ${
                               isSelected
                                 ? 'border-ink bg-paper font-medium text-ink'
                                 : 'border-line bg-transparent text-ink-muted hover:border-ink hover:text-ink'
                             }`}
                           >
                             <span
-                              className="h-3.5 w-3.5 rounded-full border border-black/20"
+                              className="h-3 w-3 rounded-full border border-black/20"
                               style={{ backgroundColor: colour.hex }}
                             />
                             {colour.name}
@@ -344,13 +344,13 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                 )}
 
                 {product.sizes.length > 0 && (
-                  <div className="mt-6 border-t border-line pt-6">
+                  <div className="mt-5 border-t border-line pt-4">
                     <span className="type-label text-ink-muted">Available Sizes</span>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {product.sizes.map((size) => (
                         <span
                           key={size}
-                          className="inline-flex min-h-[42px] min-w-[46px] items-center justify-center border border-line bg-paper px-3.5 font-sans text-[12.5px] font-semibold tabular-nums text-ink"
+                          className="inline-flex min-h-[34px] min-w-[40px] items-center justify-center border border-line bg-paper px-3 font-sans text-[11.5px] font-semibold tabular-nums text-ink"
                         >
                           {size}
                         </span>
@@ -360,21 +360,21 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                 )}
 
                 {(product.composition || product.fitNote || product.careNote) && (
-                  <dl className="mt-7 divide-y divide-line border-y border-line text-[14.5px]">
+                  <dl className="mt-5 divide-y divide-line border-y border-line text-[13px]">
                     {product.composition && (
-                      <div className="grid grid-cols-3 gap-4 py-4">
+                      <div className="grid grid-cols-3 gap-3 py-3">
                         <dt className="type-label pt-0.5 text-ink-muted">Fabric</dt>
                         <dd className="col-span-2 text-ink">{product.composition}</dd>
                       </div>
                     )}
                     {product.fitNote && (
-                      <div className="grid grid-cols-3 gap-4 py-4">
+                      <div className="grid grid-cols-3 gap-3 py-3">
                         <dt className="type-label pt-0.5 text-ink-muted">Fit</dt>
                         <dd className="col-span-2 text-ink">{product.fitNote}</dd>
                       </div>
                     )}
                     {product.careNote && (
-                      <div className="grid grid-cols-3 gap-4 py-4">
+                      <div className="grid grid-cols-3 gap-3 py-3">
                         <dt className="type-label pt-0.5 text-ink-muted">Care</dt>
                         <dd className="col-span-2 text-ink">{product.careNote}</dd>
                       </div>
@@ -382,11 +382,11 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                   </dl>
                 )}
 
-                <p className="mt-6 text-[13.5px] leading-relaxed text-ink-muted">
+                <p className="mt-5 text-[12.5px] leading-relaxed text-ink-muted">
                   Visit our Tamil Nadu stores in Komarapalayam, Sankagiri, Edappadi, or Sathyamangalam to experience this garment in person.
                 </p>
 
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
                   <button
                     type="button"
                     onClick={() =>
@@ -399,15 +399,15 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                         }.`,
                       })
                     }
-                    className="group jog-btn-primary inline-flex min-h-[50px] flex-1 items-center justify-center gap-2.5 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                    className="group jog-btn-primary inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
                   >
                     <span>Enquire About This Piece</span>
-                    <ArrowUpRight className="jog-arrow h-4 w-4 text-[#FF4D0D] group-hover:text-[#FBF9F4]" />
+                    <ArrowUpRight className="jog-arrow h-3.5 w-3.5 text-[#FF4D0D] group-hover:text-[#FBF9F4]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/stores')}
-                    className="jog-btn-secondary inline-flex min-h-[50px] items-center justify-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                    className="jog-btn-secondary inline-flex min-h-[42px] items-center justify-center px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
                   >
                     Stores
                   </button>
@@ -418,24 +418,24 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
 
           {/* Related Styles */}
           {related.length > 0 && (
-            <section className="mt-20 border-t border-line pt-14">
+            <section className="mt-12 border-t border-line pt-10">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="type-label text-ink-muted">More From Chapter</p>
-                  <h2 className="type-section mt-2 text-ink">
+                  <h2 className="type-section mt-1.5 text-ink">
                     Related in {product.category}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate('/catalogue')}
-                  className="group jog-link-underline min-h-[44px] font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+                  className="group jog-link-underline min-h-[36px] font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-ink"
                 >
                   <span>View All</span>
-                  <ArrowRight className="jog-arrow-right h-4 w-4 text-[#FF4D0D]" />
+                  <ArrowRight className="jog-arrow-right h-3.5 w-3.5 text-[#FF4D0D]" />
                 </button>
               </div>
-              <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
+              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
                 {related.map((item) => (
                   <article key={item.id} className="group">
                     <button
@@ -446,14 +446,14 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                       <MediaFrame
                         src={item.images[0]}
                         alt={item.name}
-                        aspectClassName="aspect-[3/4]"
+                        aspectClassName="aspect-[4/5]"
                         imgClassName={`${getProductFocusClass(item.category)} group-hover:scale-[1.035]`}
                       />
-                      <div className="mt-3 flex items-start justify-between gap-2">
-                        <p className="font-display text-[1.12rem] text-ink transition-colors group-hover:text-[#C23500]">
+                      <div className="mt-2.5 flex items-start justify-between gap-2">
+                        <p className="font-display text-[1rem] text-ink transition-colors group-hover:text-[#C23500]">
                           {item.name}
                         </p>
-                        <ArrowUpRight className="jog-arrow h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                        <ArrowUpRight className="jog-arrow h-3.5 w-3.5 shrink-0 text-[#FF4D0D]" />
                       </div>
                     </button>
                   </article>
@@ -537,43 +537,43 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
   }
 
   return (
-    <main className="bg-canvas pt-[76px] text-ink">
-      <div className="mx-auto max-w-[1440px] px-5 pt-14 pb-24 sm:px-8 lg:px-14 lg:pt-20">
-        <div className="flex flex-col justify-between gap-6 border-b border-line pb-10 lg:flex-row lg:items-end">
+    <main className="bg-canvas pt-[58px] text-ink">
+      <div className="mx-auto max-w-[1280px] px-4 pt-8 pb-14 sm:px-6 lg:px-10 lg:pt-10">
+        <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 lg:flex-row lg:items-end">
           <div>
             <FadeUp>
               <p className="type-label text-ink-muted">JOG – John O&apos; Groats</p>
             </FadeUp>
-            <MaskReveal delay={0.04} className="mt-3">
+            <MaskReveal delay={0.04} className="mt-2">
               <h1 className="type-monumental text-ink">The Catalogue</h1>
             </MaskReveal>
             <FadeUp delay={0.08}>
-              <p className="type-body mt-5 max-w-[54ch] text-ink-muted">
+              <p className="type-body mt-2.5 max-w-[54ch] text-ink-muted">
                 Browse Casual Shirts, Cotton Trousers, and Denim. JOG garments are available to experience in person across our four Tamil Nadu stores.
               </p>
             </FadeUp>
           </div>
 
-          <FadeUp delay={0.1} className="flex items-center gap-6">
-            <span className="font-sans text-[12px] font-semibold tabular-nums tracking-[0.12em] uppercase text-ink-muted">
+          <FadeUp delay={0.1} className="flex items-center gap-5">
+            <span className="font-sans text-[11px] font-semibold tabular-nums tracking-[0.12em] uppercase text-ink-muted">
               {filteredProducts.length}{' '}
               {filteredProducts.length === 1 ? 'Piece' : 'Pieces'}
             </span>
             <button
               type="button"
               onClick={() => navigate('/collections')}
-              className="group jog-link-underline min-h-[44px] font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+              className="group jog-link-underline min-h-[36px] font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-ink"
             >
               <span>Collections</span>
-              <ArrowRight className="jog-arrow-right h-4 w-4 text-[#FF4D0D]" />
+              <ArrowRight className="jog-arrow-right h-3.5 w-3.5 text-[#FF4D0D]" />
             </button>
           </FadeUp>
         </div>
 
         {/* Category Filter Tabs + Search + Sort Controls */}
-        <div className="mt-6 flex flex-col justify-between gap-5 border-b border-line pb-4 lg:flex-row lg:items-center">
+        <div className="mt-4 flex flex-col justify-between gap-3 border-b border-line pb-3 lg:flex-row lg:items-center">
           <div
-            className="jog-no-scrollbar flex items-center gap-6 overflow-x-auto sm:gap-8"
+            className="jog-no-scrollbar flex items-center gap-5 overflow-x-auto sm:gap-6"
             role="tablist"
             aria-label="Filter garments by category"
           >
@@ -586,7 +586,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`relative min-h-[44px] shrink-0 whitespace-nowrap font-sans text-[12px] font-semibold tracking-[0.1em] uppercase transition-colors ${
+                  className={`relative min-h-[38px] shrink-0 whitespace-nowrap font-sans text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors ${
                     active ? 'text-ink' : 'text-ink-muted hover:text-[#C23500]'
                   }`}
                 >
@@ -603,8 +603,8 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-5">
-            <label className="flex items-center gap-2 text-[12px]">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-[11px]">
               <span className="font-sans font-semibold tracking-[0.1em] uppercase text-ink-muted">
                 Sort
               </span>
@@ -612,7 +612,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 aria-label="Sort garments"
-                className="h-10 border-b border-line bg-transparent pr-2 font-sans text-[13px] font-medium text-ink focus:border-[#FF4D0D] focus:outline-none"
+                className="h-9 border-b border-line bg-transparent pr-2 font-sans text-[12.5px] font-medium text-ink focus:border-[#FF4D0D] focus:outline-none"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -622,22 +622,22 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
               </select>
             </label>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <div className="relative w-full sm:w-56">
+              <Search className="pointer-events-none absolute top-1/2 left-0 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search styles or SKU..."
                 aria-label="Search garments by style or SKU"
-                className="h-10 w-full border-b border-line bg-transparent pr-8 pl-7 text-[14px] text-ink placeholder:text-ink-muted/65 focus:border-[#FF4D0D] focus:outline-none"
+                className="h-9 w-full border-b border-line bg-transparent pr-7 pl-6 text-[13px] text-ink placeholder:text-ink-muted/65 focus:border-[#FF4D0D] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-0 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center text-ink-muted hover:text-ink"
+                  className="absolute top-1/2 right-0 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center text-ink-muted hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -648,8 +648,8 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
 
         {/* Borderless Editorial Product Grid */}
         {filteredProducts.length === 0 ? (
-          <div className="mt-12 border border-line bg-paper p-8 sm:p-12">
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="mt-8 border border-line bg-paper p-6 sm:p-8">
+            <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <p className="type-label text-ink-muted">Catalogue</p>
                 <h2 className="type-section mt-2 text-ink">
@@ -661,13 +661,13 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                         ? 'No matching styles found.'
                         : `No published ${selectedCategory} match your search.`}
                 </h2>
-                <p className="type-body mt-3 max-w-xl text-ink-muted">
+                <p className="type-body mt-2.5 max-w-xl text-ink-muted">
                   {publishedProducts.length === 0
                     ? 'Visit our four Tamil Nadu stores or send an enquiry to check current in-store arrivals.'
                     : 'Reset your filters to browse the full wardrobe or contact our retail stores directly for availability.'}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+              <div className="flex flex-wrap gap-2.5 lg:col-span-4 lg:justify-end">
                 {publishedProducts.length > 0 ? (
                   <button
                     type="button"
@@ -676,7 +676,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                       setSearchQuery('');
                       setSortBy('featured');
                     }}
-                    className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                    className="jog-btn-secondary inline-flex min-h-[40px] items-center px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
                   >
                     Reset Filters
                   </button>
@@ -684,7 +684,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                   <button
                     type="button"
                     onClick={() => navigate('/collections')}
-                    className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                    className="jog-btn-secondary inline-flex min-h-[40px] items-center px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
                   >
                     Collections
                   </button>
@@ -692,7 +692,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                 <button
                   type="button"
                   onClick={() => openEnquiryModal({ enquiryType: 'General Enquiry' })}
-                  className="jog-btn-primary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                  className="jog-btn-primary inline-flex min-h-[40px] items-center px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
                 >
                   Enquire
                 </button>
@@ -700,7 +700,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
             </div>
           </div>
         ) : (
-          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 sm:gap-x-6 lg:gap-x-8 lg:gap-y-16">
+          <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10">
             {filteredProducts.map((product, idx) => {
               const primary = product.images[0];
               const secondary = product.images[1];
@@ -710,7 +710,7 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                     <button
                       type="button"
                       onClick={() => navigate(`/products/${product.slug}`)}
-                      className="relative block w-full overflow-hidden bg-[#E4DFD5] text-left aspect-[3/4]"
+                      className="relative block w-full overflow-hidden bg-[#E4DFD5] text-left aspect-[4/5]"
                       aria-label={`View ${product.name}`}
                     >
                       {primary ? (
@@ -745,14 +745,14 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                       ) : (
                         <MediaFrame
                           alt={product.name}
-                          aspectClassName="aspect-[3/4]"
+                          aspectClassName="aspect-[4/5]"
                           fallbackTitle={product.category}
                         />
                       )}
                     </button>
 
-                    <div className="mt-4 flex flex-1 flex-col">
-                      <div className="flex items-center justify-between gap-2 font-sans text-[11px] font-medium tracking-[0.1em] uppercase text-ink-muted">
+                    <div className="mt-2.5 flex flex-1 flex-col">
+                      <div className="flex items-center justify-between gap-2 font-sans text-[10px] font-medium tracking-[0.1em] uppercase text-ink-muted">
                         <span className="truncate">{product.category}</span>
                         {product.sku && (
                           <span className="hidden shrink-0 tabular-nums sm:inline">
@@ -760,18 +760,18 @@ export function CataloguePage({ productSlug }: CataloguePageProps) {
                           </span>
                         )}
                       </div>
-                      <div className="mt-1.5 flex items-start justify-between gap-2">
+                      <div className="mt-1 flex items-start justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => navigate(`/products/${product.slug}`)}
-                          className="text-left font-display text-[1.15rem] leading-snug text-ink transition-colors hover:text-[#C23500] sm:text-[1.3rem]"
+                          className="text-left font-display text-[1rem] leading-snug text-ink transition-colors hover:text-[#C23500] sm:text-[1.08rem]"
                         >
                           {product.name}
                         </button>
-                        <ArrowUpRight className="jog-arrow mt-1 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                        <ArrowUpRight className="jog-arrow mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF4D0D]" />
                       </div>
                       {(product.colours.length > 0 || product.sizes.length > 0) && (
-                        <div className="mt-auto flex items-center justify-between pt-3 text-[11.5px] text-ink-muted">
+                        <div className="mt-auto flex items-center justify-between pt-2 text-[11px] text-ink-muted">
                           <div className="flex items-center gap-1.5">
                             {product.colours.map((c) => (
                               <span

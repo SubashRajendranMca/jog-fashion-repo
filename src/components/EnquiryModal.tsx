@@ -135,21 +135,21 @@ export function EnquiryModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.99 }}
             transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-            className="jog-scroll-thin relative z-10 max-h-[92vh] w-full max-w-[580px] overflow-y-auto border border-[#D6CFC2] bg-[#FBF9F4] text-[#141412] shadow-2xl"
+            className="jog-scroll-thin relative z-10 max-h-[92vh] w-full max-w-[500px] overflow-y-auto border border-[#D6CFC2] bg-[#FBF9F4] text-[#141412] shadow-2xl"
           >
             <div className="h-[2px] w-full bg-[#FF4D0D]" />
 
-            <div className="p-6 sm:p-9">
+            <div className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="type-label text-[#C23500]">JOG · John O&apos; Groats</p>
                   <h2
                     id="jog-enquiry-modal-title"
-                    className="mt-1.5 font-display text-[clamp(2rem,4vw,2.75rem)] leading-[0.98] text-[#141412]"
+                    className="mt-1 font-display text-[clamp(1.55rem,2.6vw,2rem)] leading-[1.04] text-[#141412]"
                   >
                     Enquire Now
                   </h2>
-                  <p className="mt-2 max-w-[44ch] text-[14px] leading-relaxed text-[#5C574F]">
+                  <p className="mt-1.5 max-w-[44ch] text-[13px] leading-relaxed text-[#5C574F]">
                     Reach out to our Tamil Nadu store team regarding garments, sizing, or store availability.
                   </p>
                 </div>
@@ -158,9 +158,9 @@ export function EnquiryModal() {
                   type="button"
                   onClick={closeEnquiryModal}
                   aria-label="Close enquiry dialog"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#D6CFC2] text-[#141412] transition-colors hover:border-[#141412] hover:bg-[#141412] hover:text-[#FBF9F4]"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#D6CFC2] text-[#141412] transition-colors hover:border-[#141412] hover:bg-[#141412] hover:text-[#FBF9F4]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
 

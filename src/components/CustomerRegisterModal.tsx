@@ -136,7 +136,7 @@ export function CustomerRegisterModal({
               duration: prefersReducedMotion ? 0.01 : 0.4,
               ease: EDITORIAL_EASE,
             }}
-            className="relative z-10 flex max-h-[92vh] w-full max-w-[880px] flex-col overflow-hidden rounded-2xl border border-[#C4A15D]/35 bg-[#FBF9F4] text-[#1A3025] shadow-[0_34px_90px_-24px_rgba(12,34,24,0.58)] md:grid md:grid-cols-12"
+            className="relative z-10 flex max-h-[92vh] w-full max-w-[740px] flex-col overflow-hidden rounded-2xl border border-[#C4A15D]/35 bg-[#FBF9F4] text-[#1A3025] shadow-[0_30px_76px_-20px_rgba(12,34,24,0.58)] md:grid md:grid-cols-12"
           >
             {/* Subtle animated antique-gold top hairline */}
             <div className="pointer-events-none absolute top-0 right-0 left-0 z-20 h-[3px] overflow-hidden bg-gradient-to-r from-[#9F7D3C] via-[#C4A15D] to-[#DFC896]">
@@ -182,21 +182,21 @@ export function CustomerRegisterModal({
                 className="pointer-events-none absolute inset-3.5 hidden rounded-xl border border-[#C4A15D]/28 md:block"
               />
 
-              <div className="relative z-10 flex h-full flex-col justify-between p-5 text-[#FBF9F4] md:p-8">
+              <div className="relative z-10 flex h-full flex-col justify-between p-5 text-[#FBF9F4] md:p-6">
                 <BrandLogo variant="light" size="sm" />
 
                 <div>
-                  <p className="inline-flex items-center gap-2 font-sans text-[10px] font-semibold tracking-[0.2em] uppercase text-[#DFC896]">
-                    <span className="inline-block h-px w-5 bg-[#C4A15D]" />
+                  <p className="inline-flex items-center gap-2 font-sans text-[9.5px] font-semibold tracking-[0.2em] uppercase text-[#DFC896]">
+                    <span className="inline-block h-px w-4 bg-[#C4A15D]" />
                     {copy.eyebrow}
                   </p>
-                  <h3 className="mt-1.5 font-display text-[1.45rem] leading-[1.08] tracking-[-0.02em] text-[#FBF9F4] md:mt-2.5 md:text-[2rem]">
+                  <h3 className="mt-1.5 font-display text-[1.35rem] leading-[1.1] tracking-[-0.02em] text-[#FBF9F4] md:mt-2 md:text-[1.6rem]">
                     {copy.editorialTitle}
                   </h3>
-                  <p className="mt-3 hidden max-w-[28ch] text-[13px] leading-relaxed text-[#E7E2D8]/88 md:block">
+                  <p className="mt-2.5 hidden max-w-[28ch] text-[12px] leading-relaxed text-[#E7E2D8]/88 md:block">
                     {copy.editorialNote}
                   </p>
-                  <p className="mt-5 hidden border-t border-[#C4A15D]/25 pt-3.5 font-sans text-[10px] font-medium tracking-[0.16em] uppercase text-[#D8D1C4] md:block">
+                  <p className="mt-4 hidden border-t border-[#C4A15D]/25 pt-3 font-sans text-[9.5px] font-medium tracking-[0.15em] uppercase text-[#D8D1C4] md:block">
                     Komarapalayam · Sankagiri · Edappadi · Sathyamangalam
                   </p>
                 </div>
@@ -204,18 +204,18 @@ export function CustomerRegisterModal({
             </div>
 
             {/* Right / Bottom Warm Ivory Form Panel */}
-            <div className="jog-scroll-thin flex-1 overflow-y-auto px-6 py-6 sm:px-8 sm:py-7 md:col-span-7 md:px-10 md:py-9">
+            <div className="jog-scroll-thin flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 md:col-span-7 md:px-7 md:py-6">
               <div className="pr-8">
-                <p className="font-sans text-[10.5px] font-semibold tracking-[0.18em] uppercase text-[#8F6F31]">
+                <p className="font-sans text-[10px] font-semibold tracking-[0.18em] uppercase text-[#8F6F31]">
                   JOG – John O&apos; Groats
                 </p>
                 <h2
                   id="jog-auth-modal-title"
-                  className="mt-1 font-display text-[clamp(1.85rem,3.4vw,2.4rem)] leading-[1.02] tracking-[-0.02em] text-[#1A4331]"
+                  className="mt-1 font-display text-[clamp(1.5rem,2.4vw,1.9rem)] leading-[1.06] tracking-[-0.02em] text-[#1A4331]"
                 >
                   {titleText}
                 </h2>
-                <p className="mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-[#5C645E]">
+                <p className="mt-1.5 max-w-[42ch] text-[12.5px] leading-relaxed text-[#5C645E]">
                   {subtitleText}
                 </p>
               </div>

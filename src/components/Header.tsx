@@ -139,43 +139,43 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
             scrolled ? 'text-ink' : 'text-ink'
           }`}
         >
-          <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+          <div className="mx-auto flex h-[54px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
             {/* Left: Crisp original JOG logo / wordmark */}
             <button
               type="button"
               onClick={() => handleNav('/')}
-              className="pointer-events-auto flex min-h-[40px] shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-70"
+              className="pointer-events-auto flex min-h-[36px] shrink-0 items-center whitespace-nowrap transition-opacity hover:opacity-70"
               aria-label="JOG – John O' Groats Home"
             >
               <BrandLogo variant="dark" size="sm" />
             </button>
 
             {/* Center: Quiet two-line uppercase editorial brand descriptor */}
-            <div className="hidden text-center font-sans text-[10px] leading-[1.35] font-medium tracking-[0.16em] uppercase text-ink/75 md:block">
+            <div className="hidden text-center font-sans text-[9.5px] leading-[1.35] font-medium tracking-[0.15em] uppercase text-ink/75 md:block">
               <p>John O&apos; Groats · Menswear</p>
               <p className="text-ink-muted">Casual Shirts · Cotton Trousers · Denim</p>
             </div>
 
             {/* Right: Minimal quick links + Enquire */}
-            <div className="pointer-events-auto flex shrink-0 items-center gap-4 sm:gap-5">
+            <div className="pointer-events-auto flex shrink-0 items-center gap-3.5 sm:gap-5">
               <button
                 type="button"
                 onClick={() => handleNav('/catalogue')}
-                className="hidden min-h-[40px] items-center whitespace-nowrap font-sans text-[11px] font-medium tracking-[0.12em] uppercase text-ink/80 transition-colors hover:text-[#C23500] sm:inline-flex"
+                className="hidden min-h-[36px] items-center whitespace-nowrap font-sans text-[10.5px] font-medium tracking-[0.12em] uppercase text-ink/80 transition-colors hover:text-[#C23500] sm:inline-flex"
               >
                 Catalogue
               </button>
               <button
                 type="button"
                 onClick={() => handleNav('/stores')}
-                className="hidden min-h-[40px] items-center whitespace-nowrap font-sans text-[11px] font-medium tracking-[0.12em] uppercase text-ink/80 transition-colors hover:text-[#C23500] sm:inline-flex"
+                className="hidden min-h-[36px] items-center whitespace-nowrap font-sans text-[10.5px] font-medium tracking-[0.12em] uppercase text-ink/80 transition-colors hover:text-[#C23500] sm:inline-flex"
               >
                 Stores
               </button>
               <button
                 type="button"
                 onClick={handleEnquire}
-                className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-ink underline underline-offset-4 transition-colors hover:text-[#C23500]"
+                className="inline-flex min-h-[34px] items-center gap-1 whitespace-nowrap font-sans text-[10.5px] font-semibold tracking-[0.12em] uppercase text-ink underline underline-offset-4 transition-colors hover:text-[#C23500]"
               >
                 <span>Enquire</span>
               </button>
@@ -183,9 +183,9 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
-                className="inline-flex h-10 w-10 items-center justify-center text-ink transition-colors hover:text-[#C23500] sm:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:text-[#C23500] sm:hidden"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -195,24 +195,24 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
   }
 
   const headerClasses = mobileOpen
-    ? 'h-[72px] border-b border-[#FBF9F4]/12 bg-[#141412] text-[#FBF9F4]'
+    ? 'h-[58px] border-b border-[#FBF9F4]/12 bg-[#141412] text-[#FBF9F4]'
     : isCollectionView && !scrolled
-      ? 'h-[72px] bg-gradient-to-b from-[#141412]/55 to-transparent text-[#FBF9F4]'
+      ? 'h-[58px] bg-gradient-to-b from-[#141412]/55 to-transparent text-[#FBF9F4]'
       : scrolled
-        ? 'h-[66px] border-b border-line bg-canvas/96 text-ink backdrop-blur-sm'
-        : 'h-[72px] border-b border-line/80 bg-canvas text-ink';
+        ? 'h-[54px] border-b border-line bg-canvas/96 text-ink backdrop-blur-sm'
+        : 'h-[58px] border-b border-line/80 bg-canvas text-ink';
 
   return (
     <>
       <header
         className={`fixed top-0 right-0 left-0 z-40 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] ${headerClasses}`}
       >
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-8 px-5 sm:px-8 lg:px-14">
+        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
           {/* Zone 1: Single Crisp Brand Wordmark / Logo */}
           <button
             type="button"
             onClick={() => handleNav('/')}
-            className="flex min-h-[44px] shrink-0 items-center whitespace-nowrap transition-opacity duration-200 hover:opacity-75"
+            className="flex min-h-[36px] shrink-0 items-center whitespace-nowrap transition-opacity duration-200 hover:opacity-75"
             aria-label="JOG – John O' Groats Home"
           >
             <BrandLogo variant={useLightText ? 'light' : 'dark'} size="md" />
@@ -221,7 +221,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
           {/* Zone 2: Minimal Single-Line Navigation Links */}
           <nav
             ref={menuRef}
-            className="hidden items-center gap-7 md:flex lg:gap-9"
+            className="hidden items-center gap-6 md:flex lg:gap-7"
             aria-label="Primary navigation"
           >
             {NAV_ITEMS.map((item) => {
@@ -248,7 +248,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                       onClick={() => handleNav(item.href)}
                       aria-expanded={collectionsOpen}
                       aria-haspopup="true"
-                      className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap font-sans text-[13px] font-medium tracking-[0.03em] transition-colors duration-200 ${
+                      className={`relative inline-flex min-h-[38px] shrink-0 items-center gap-1 whitespace-nowrap font-sans text-[12px] font-medium tracking-[0.03em] transition-colors duration-200 ${
                         useLightText
                           ? active || collectionsOpen
                             ? 'text-[#FBF9F4]'
@@ -260,7 +260,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                     >
                       <span>{item.label}</span>
                       <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                        className={`h-3 w-3 transition-transform duration-200 ${
                           collectionsOpen ? 'rotate-180 text-[#FF4D0D]' : ''
                         }`}
                       />
@@ -268,7 +268,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                         <motion.span
                           layoutId="nav-active-orange"
                           transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-                          className="absolute right-0 bottom-2 left-0 h-[1.5px] bg-[#FF4D0D]"
+                          className="absolute right-0 bottom-1.5 left-0 h-[1.5px] bg-[#FF4D0D]"
                         />
                       )}
                     </button>
@@ -280,17 +280,17 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: 6 }}
                           transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-                          className="absolute top-full left-1/2 w-[700px] -translate-x-1/2 pt-3"
+                          className="absolute top-full left-1/2 w-[560px] -translate-x-1/2 pt-2.5"
                         >
-                          <div className="border border-line bg-paper p-7 text-ink shadow-[0_28px_60px_-28px_rgba(20,20,18,0.28)]">
-                            <div className="mb-5 flex items-center justify-between border-b border-line pb-3.5">
+                          <div className="border border-line bg-paper p-5 text-ink shadow-[0_24px_50px_-24px_rgba(20,20,18,0.28)]">
+                            <div className="mb-4 flex items-center justify-between border-b border-line pb-2.5">
                               <span className="type-label text-ink-muted">
                                 The Everyday Edit · Collections
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleNav('/collections')}
-                                className="group jog-link-underline min-h-[36px] font-sans text-[12px] font-semibold tracking-[0.06em] uppercase text-[#C23500] hover:text-ink"
+                                className="group jog-link-underline min-h-[30px] font-sans text-[11px] font-semibold tracking-[0.06em] uppercase text-[#C23500] hover:text-ink"
                               >
                                 View All
                                 <ArrowUpRight className="jog-arrow h-3.5 w-3.5" />
@@ -346,7 +346,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                   key={item.href}
                   type="button"
                   onClick={() => handleNav(item.href)}
-                  className={`relative min-h-[44px] shrink-0 whitespace-nowrap font-sans text-[13px] font-medium tracking-[0.03em] transition-colors duration-200 ${
+                  className={`relative min-h-[38px] shrink-0 whitespace-nowrap font-sans text-[12px] font-medium tracking-[0.03em] transition-colors duration-200 ${
                     useLightText
                       ? active
                         ? 'text-[#FBF9F4]'
@@ -361,7 +361,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                     <motion.span
                       layoutId="nav-active-orange"
                       transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-                      className="absolute right-0 bottom-2 left-0 h-[1.5px] bg-[#FF4D0D]"
+                      className="absolute right-0 bottom-1.5 left-0 h-[1.5px] bg-[#FF4D0D]"
                     />
                   )}
                 </button>
@@ -370,11 +370,11 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
           </nav>
 
           {/* Zone 3: Single Primary Action + Account + Mobile Trigger */}
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => handleNav('/account')}
-              className={`hidden h-10 w-10 items-center justify-center border transition-colors duration-200 sm:inline-flex ${
+              className={`hidden h-8 w-8 items-center justify-center border transition-colors duration-200 sm:inline-flex ${
                 useLightText
                   ? route.pathname === '/account'
                     ? 'border-[#FBF9F4] bg-[#FBF9F4] text-[#141412]'
@@ -386,13 +386,13 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
               aria-label="Customer Account"
               title="Customer Account"
             >
-              <UserRound className="h-4 w-4" strokeWidth={1.6} />
+              <UserRound className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
 
             <button
               type="button"
               onClick={handleEnquire}
-              className={`group hidden min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap px-5 font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase transition-colors duration-200 sm:inline-flex ${
+              className={`group hidden min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap px-4 font-sans text-[10.5px] font-semibold tracking-[0.12em] uppercase transition-colors duration-200 sm:inline-flex ${
                 useLightText
                   ? 'border border-[#FBF9F4]/45 bg-[#FBF9F4]/10 text-[#FBF9F4] hover:border-[#FF4D0D] hover:bg-[#FF4D0D] hover:text-[#141412]'
                   : 'jog-btn-primary'
@@ -400,7 +400,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
             >
               <span>Enquire</span>
               <ArrowUpRight
-                className={`jog-arrow h-3.5 w-3.5 ${
+                className={`jog-arrow h-3 w-3 ${
                   useLightText
                     ? 'text-[#FF4D0D] group-hover:text-[#141412]'
                     : 'text-[#FF4D0D] group-hover:text-[#FBF9F4]'
@@ -412,7 +412,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
-              className={`inline-flex h-11 w-11 items-center justify-center border transition-colors md:hidden ${
+              className={`inline-flex h-9 w-9 items-center justify-center border transition-colors md:hidden ${
                 useLightText
                   ? 'border-[#FBF9F4]/30 text-[#FBF9F4] hover:border-[#FF4D0D]'
                   : 'border-line bg-paper text-ink'
@@ -420,7 +420,7 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
@@ -463,17 +463,17 @@ export function Header({ onMobileMenuChange, onCollectionNavigate }: HeaderProps
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.05 + idx * 0.04, duration: 0.34, ease: EDITORIAL_EASE }}
                     onClick={() => handleNav(item.href)}
-                    className="group flex min-h-[62px] items-center justify-between py-3 text-left"
+                    className="group flex min-h-[52px] items-center justify-between py-2.5 text-left"
                   >
-                    <div className="flex items-baseline gap-4">
-                      <span className="font-sans text-[11px] tabular-nums tracking-[0.12em] text-[#8B867D]">
+                    <div className="flex items-baseline gap-3.5">
+                      <span className="font-sans text-[10.5px] tabular-nums tracking-[0.12em] text-[#8B867D]">
                         0{idx + 1}
                       </span>
-                      <span className="font-display text-[2.25rem] leading-none text-[#FBF9F4] transition-colors group-hover:text-[#FF4D0D]">
+                      <span className="font-display text-[1.75rem] leading-none text-[#FBF9F4] transition-colors group-hover:text-[#FF4D0D]">
                         {item.label}
                       </span>
                     </div>
-                    <ArrowUpRight className="jog-arrow h-5 w-5 text-[#FF4D0D]" />
+                    <ArrowUpRight className="jog-arrow h-4 w-4 text-[#FF4D0D]" />
                   </motion.button>
                 ))}
               </nav>

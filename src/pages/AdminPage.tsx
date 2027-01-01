@@ -740,19 +740,19 @@ export function AdminPage() {
   // Login Gate
   if (!isAdminAuthenticated) {
     return (
-      <main className="jog-admin-theme flex min-h-[100svh] items-center justify-center px-5 py-16">
-        <div className="jog-admin-card w-full max-w-md">
-          <div className="bg-[#1a4331] px-8 py-7 text-center">
-            <p className="font-display text-[28px] leading-none tracking-[0.16em] uppercase text-white">
+      <main className="jog-admin-theme flex min-h-[100svh] items-center justify-center px-4 py-10">
+        <div className="jog-admin-card w-full max-w-[380px]">
+          <div className="bg-[#1a4331] px-6 py-5 text-center">
+            <p className="font-display text-[22px] leading-none tracking-[0.14em] uppercase text-white">
               JOGFASHION
             </p>
-            <div className="mx-auto mt-3.5 h-px w-24 bg-[#c4a15d]/60" />
-            <p className="mt-3 text-[11px] tracking-[0.14em] uppercase text-white/75">
+            <div className="mx-auto mt-2.5 h-px w-20 bg-[#c4a15d]/60" />
+            <p className="mt-2 text-[10px] tracking-[0.14em] uppercase text-white/75">
               Admin Dashboard
             </p>
           </div>
-          <div className="p-8 sm:p-9">
-            <h1 className="font-display text-[28px] font-normal text-[#1a4331]">
+          <div className="p-6">
+            <h1 className="font-display text-[22px] font-normal text-[#1a4331]">
               Sign In
             </h1>
 
@@ -897,20 +897,20 @@ export function AdminPage() {
     <div className="flex h-full flex-col justify-between bg-[#1a4331] text-white">
       <div>
         {/* Brand Wordmark + Antique Gold Hairline Rule */}
-        <div className="border-b border-[#c4a15d]/40 px-6 py-[22px]">
+        <div className="border-b border-[#c4a15d]/40 px-4 py-4">
           <button
             type="button"
             onClick={() => selectTab('dashboard')}
             className="text-left transition-opacity hover:opacity-90"
           >
-            <span className="font-display text-[26px] leading-none font-normal tracking-[0.13em] uppercase text-white">
+            <span className="font-display text-[19px] leading-none font-normal tracking-[0.12em] uppercase text-white">
               JOGFASHION
             </span>
           </button>
         </div>
 
         {/* Exact 6 Core Modules */}
-        <nav className="space-y-1.5 px-3.5 pt-6" aria-label="Admin modules">
+        <nav className="space-y-1 px-2.5 pt-4" aria-label="Admin modules">
           {primaryNav.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -919,13 +919,13 @@ export function AdminPage() {
                 key={item.id}
                 type="button"
                 onClick={() => selectTab(item.id)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-[14px] transition-colors ${
+                className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] transition-colors ${
                   active
                     ? 'bg-[#c4a15d] font-semibold text-[#1a3025] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
                     : 'font-normal text-white/90 hover:bg-white/8 hover:text-white'
                 }`}
               >
-                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span className="truncate">{item.label}</span>
               </button>
             );
@@ -933,11 +933,11 @@ export function AdminPage() {
         </nav>
 
         {/* Discreet Collapsible Studio Tools (preserves Media/Stores/Theme/SQL without cluttering default sidebar) */}
-        <div className="mt-5 px-3.5">
+        <div className="mt-4 px-2.5">
           <button
             type="button"
             onClick={() => setStudioOpen((open) => !open)}
-            className="flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-[12px] tracking-[0.04em] text-white/55 transition-colors hover:bg-white/5 hover:text-white/85"
+            className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[11.5px] tracking-[0.04em] text-white/55 transition-colors hover:bg-white/5 hover:text-white/85"
             aria-expanded={studioOpen}
           >
             <span>Studio Tools</span>
@@ -947,7 +947,7 @@ export function AdminPage() {
           </button>
 
           {studioOpen && (
-            <nav className="mt-1 space-y-1 border-l border-[#c4a15d]/30 pl-2.5 ml-3" aria-label="Brand studio tools">
+            <nav className="mt-1 space-y-0.5 border-l border-[#c4a15d]/30 pl-2 ml-2.5" aria-label="Brand studio tools">
               {studioNav.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -956,7 +956,7 @@ export function AdminPage() {
                     key={item.id}
                     type="button"
                     onClick={() => selectTab(item.id)}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] transition-colors ${
+                    className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] transition-colors ${
                       active
                         ? 'bg-[#c4a15d] font-semibold text-[#1a3025]'
                         : 'text-white/75 hover:bg-white/8 hover:text-white'
@@ -970,7 +970,7 @@ export function AdminPage() {
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-white/75 transition-colors hover:bg-white/8 hover:text-white"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] text-white/75 transition-colors hover:bg-white/8 hover:text-white"
               >
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">View Live Site</span>
@@ -981,13 +981,13 @@ export function AdminPage() {
       </div>
 
       {/* Bottom-Pinned Logout */}
-      <div className="px-3.5 pb-6 pt-4">
+      <div className="px-2.5 pb-4 pt-3">
         <button
           type="button"
           onClick={() => void logoutAdmin()}
-          className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-[14px] text-white/90 transition-colors hover:bg-white/8 hover:text-white"
+          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] text-white/90 transition-colors hover:bg-white/8 hover:text-white"
         >
-          <LogOut className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+          <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span>Logout</span>
         </button>
       </div>
@@ -1001,7 +1001,7 @@ export function AdminPage() {
   return (
     <div className="jog-admin-theme flex min-h-[100svh] bg-[#f3f1ec]">
       {/* Desktop Full-Height Forest Green Sidebar */}
-      <aside className="hidden w-[252px] shrink-0 bg-[#1a4331] lg:block">
+      <aside className="hidden w-[216px] shrink-0 bg-[#1a4331] lg:block">
         <div className="sticky top-0 h-[100svh] overflow-y-auto jog-scroll-thin">
           {renderSidebarContent()}
         </div>
@@ -1014,14 +1014,14 @@ export function AdminPage() {
             className="fixed inset-0 bg-black/50"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 h-full w-[264px] bg-[#1a4331] overflow-y-auto">
+          <aside className="relative z-10 h-full w-[236px] bg-[#1a4331] overflow-y-auto">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="absolute top-5 right-4 p-1.5 text-white/75 hover:text-white"
+              className="absolute top-3.5 right-3 p-1.5 text-white/75 hover:text-white"
               aria-label="Close admin navigation"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             {renderSidebarContent()}
           </aside>
@@ -1031,22 +1031,22 @@ export function AdminPage() {
       {/* Main Content Area */}
       <main className="flex min-w-0 flex-1 flex-col bg-[#f3f1ec]">
         {/* Crisp White Top Header Bar */}
-        <header className="flex h-[76px] shrink-0 items-center justify-between gap-4 border-b border-[#e5e2da] bg-white px-5 sm:px-8 lg:px-10">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="flex h-[56px] shrink-0 items-center justify-between gap-4 border-b border-[#e5e2da] bg-white px-4 sm:px-6 lg:px-7">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#d7d3c9] text-[#1a4331] lg:hidden"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#d7d3c9] text-[#1a4331] lg:hidden"
               aria-label="Open admin menu"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <h1 className="truncate font-display text-[30px] leading-none font-normal tracking-[0.005em] text-[#1a4331] sm:text-[34px]">
+            <h1 className="truncate font-display text-[21px] leading-none font-normal tracking-[0.005em] text-[#1a4331] sm:text-[23px]">
               {TAB_TITLES[activeTab]}
             </h1>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
             {supabaseConnected && isAdminAuthorized && (
               <button
                 type="button"
@@ -1054,14 +1054,14 @@ export function AdminPage() {
                   void refreshCatalogFromBackend(true);
                   void loadRemoteEnquiries();
                 }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d7d3c9] px-3 text-[12px] font-medium text-[#1a4331] transition-colors hover:border-[#1a4331]"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#d7d3c9] px-2.5 text-[11.5px] font-medium text-[#1a4331] transition-colors hover:border-[#1a4331]"
                 title="Sync from Supabase"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="h-3 w-3" />
                 <span className="hidden sm:inline">Sync</span>
               </button>
             )}
-            <span className="text-[13px] text-[#5c645e]">
+            <span className="text-[12px] text-[#5c645e]">
               {supabaseConnected && authUser?.email
                 ? authUser.email
                 : isLocalSandbox
@@ -1071,17 +1071,17 @@ export function AdminPage() {
           </div>
         </header>
 
-        <div className="flex-1 px-5 py-8 sm:px-8 lg:px-10 lg:py-9 pb-20">
+        <div className="flex-1 px-4 py-5 sm:px-6 lg:px-7 lg:py-6 pb-12">
           {/* 1. DASHBOARD — Exact 5 KPI Card Row + Quick Actions Architecture */}
           {activeTab === 'dashboard' && (
-            <div className="space-y-9">
+            <div className="space-y-6">
               {supabaseConnected && catalogError && (
-                <div className="rounded-lg border border-[#a94442]/40 bg-[#faf2f1] px-4 py-3 text-[13px] text-[#692723]" role="alert">
+                <div className="rounded-md border border-[#a94442]/40 bg-[#faf2f1] px-4 py-2.5 text-[12.5px] text-[#692723]" role="alert">
                   {catalogError}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-5">
                 {[
                   { value: catalogLoading ? '—' : state.products.length, label: 'Products' },
                   { value: catalogLoading ? '—' : activeProductCount, label: 'Published products' },
@@ -1091,11 +1091,11 @@ export function AdminPage() {
                 ].map((kpi) => (
                   <div key={kpi.label} className="jog-admin-card">
                     <div className="jog-admin-kpi-stripe" />
-                    <div className="px-6 py-7">
-                      <p className="font-display text-[44px] leading-none font-normal tabular-nums text-[#1a4331]">
+                    <div className="px-4 py-4">
+                      <p className="font-display text-[30px] leading-none font-normal tabular-nums text-[#1a4331]">
                         {kpi.value}
                       </p>
-                      <p className="mt-2.5 text-[13px] text-[#5c645e]">
+                      <p className="mt-1.5 text-[12px] text-[#5c645e]">
                         {kpi.label}
                       </p>
                     </div>
@@ -1103,33 +1103,33 @@ export function AdminPage() {
                 ))}
               </div>
 
-              <section className="space-y-4">
-                <h2 className="font-display text-[26px] leading-tight font-normal text-[#1a4331]">
+              <section className="space-y-3">
+                <h2 className="font-display text-[19px] leading-tight font-normal text-[#1a4331]">
                   Quick actions
                 </h2>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
                       startNewProduct();
                       selectTab('products');
                     }}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#1a4331] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#133325]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-[#1a4331] px-4 text-[12.5px] font-medium text-white transition-colors hover:bg-[#133325]"
                   >
-                    <Plus className="h-4 w-4" strokeWidth={2.2} />
+                    <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
                     Add product
                   </button>
                   <button
                     type="button"
                     onClick={() => selectTab('products')}
-                    className="inline-flex min-h-[46px] items-center rounded-lg border border-[#bfc7c1] bg-white px-6 text-[14px] font-medium text-[#1a4331] transition-colors hover:border-[#1a4331] hover:bg-[#f7f6f2]"
+                    className="inline-flex min-h-[38px] items-center rounded-md border border-[#bfc7c1] bg-white px-4 text-[12.5px] font-medium text-[#1a4331] transition-colors hover:border-[#1a4331] hover:bg-[#f7f6f2]"
                   >
                     Manage products
                   </button>
                   <button
                     type="button"
                     onClick={() => selectTab('collections')}
-                    className="inline-flex min-h-[46px] items-center rounded-lg border border-[#bfc7c1] bg-white px-6 text-[14px] font-medium text-[#1a4331] transition-colors hover:border-[#1a4331] hover:bg-[#f7f6f2]"
+                    className="inline-flex min-h-[38px] items-center rounded-md border border-[#bfc7c1] bg-white px-4 text-[12.5px] font-medium text-[#1a4331] transition-colors hover:border-[#1a4331] hover:bg-[#f7f6f2]"
                   >
                     Manage collections
                   </button>
@@ -1207,10 +1207,10 @@ export function AdminPage() {
               {editingProduct && (
                 <form
                   onSubmit={submitProduct}
-                  className="border border-ink bg-paper p-6 sm:p-8"
+                  className="border border-ink bg-paper p-5 sm:p-6"
                 >
-                  <div className="mb-5 flex items-center justify-between border-b border-line pb-4">
-                    <h3 className="font-display text-2xl font-normal text-ink">
+                  <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+                    <h3 className="font-display text-[20px] font-normal text-ink">
                       {editingProduct.name ? `Edit: ${editingProduct.name}` : 'New Product'}
                     </h3>
                     <button
@@ -1218,11 +1218,11 @@ export function AdminPage() {
                       onClick={() => setEditingProduct(null)}
                       aria-label="Close product editor"
                     >
-                      <X className="h-5 w-5 text-ink-muted hover:text-ink" />
+                      <X className="h-4 w-4 text-ink-muted hover:text-ink" />
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="block text-xs font-medium text-ink">Product Title *</label>
                       <input
@@ -1230,7 +1230,7 @@ export function AdminPage() {
                         required
                         value={editingProduct.name}
                         onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
-                        className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm text-ink focus:border-ink focus:bg-paper focus:outline-none"
+                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
                       />
                     </div>
                     <div>
@@ -1248,7 +1248,7 @@ export function AdminPage() {
                               : editingProduct.collectionIds,
                           });
                         }}
-                        className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm text-ink focus:border-ink focus:bg-paper focus:outline-none"
+                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
                       >
                         {orderedCollections.map((c) => (
                           <option key={c.id} value={c.name}>
@@ -1263,7 +1263,7 @@ export function AdminPage() {
                         type="text"
                         value={editingProduct.sku ?? ''}
                         onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
-                        className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm text-ink focus:border-ink focus:bg-paper focus:outline-none"
+                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
                       />
                     </div>
                     <div>
@@ -1277,12 +1277,12 @@ export function AdminPage() {
                             displayOrder: Number(e.target.value) || 1,
                           })
                         }
-                        className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm text-ink focus:border-ink focus:bg-paper focus:outline-none"
+                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <label className="block text-xs font-medium text-ink">Description</label>
                     <textarea
                       rows={3}
@@ -1290,7 +1290,7 @@ export function AdminPage() {
                       onChange={(e) =>
                         setEditingProduct({ ...editingProduct, description: e.target.value })
                       }
-                      className="mt-1.5 w-full border border-line bg-canvas/40 p-3 text-sm text-ink focus:border-ink focus:bg-paper focus:outline-none"
+                      className="mt-1 w-full border border-line bg-canvas/40 p-2.5 text-[13px] text-ink focus:border-ink focus:bg-paper focus:outline-none"
                     />
                   </div>
 
@@ -1344,7 +1344,7 @@ export function AdminPage() {
                       {editingProduct.images.map((img, i) => (
                         <div
                           key={`${img.slice(0, 24)}-${i}`}
-                          className="group relative h-28 w-24 overflow-hidden border border-line bg-canvas"
+                          className="group relative h-24 w-20 overflow-hidden border border-line bg-canvas"
                         >
                           <img src={img} alt={`Product image ${i + 1}`} className="h-full w-full object-cover object-top" />
                           {i === 0 && (
@@ -1389,7 +1389,7 @@ export function AdminPage() {
                           )}
                         </div>
                       ))}
-                      <label className={`flex h-28 w-24 cursor-pointer flex-col items-center justify-center border border-dashed text-[11px] transition-colors ${uploadingImage ? 'border-[#1a4331] bg-[#1a4331]/5 text-[#1a4331]' : 'border-line text-ink-muted hover:border-ink hover:text-ink'}`}>
+                      <label className={`flex h-24 w-20 cursor-pointer flex-col items-center justify-center border border-dashed text-[10.5px] transition-colors ${uploadingImage ? 'border-[#1a4331] bg-[#1a4331]/5 text-[#1a4331]' : 'border-line text-ink-muted hover:border-ink hover:text-ink'}`}>
                         {uploadingImage ? (
                           <Loader2 className="mb-1 h-4 w-4 animate-spin" />
                         ) : (
@@ -1573,38 +1573,38 @@ export function AdminPage() {
                 </form>
               )}
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredProducts.map((product, idx) => (
-                  <div key={product.id} className="flex flex-col border border-line bg-paper p-4">
-                    <div className="flex gap-4">
-                      <div className="w-20 shrink-0">
+                  <div key={product.id} className="flex flex-col border border-line bg-paper p-3.5">
+                    <div className="flex gap-3">
+                      <div className="w-14 shrink-0">
                         {product.images[0] ? (
                           <MediaFrame
                             src={product.images[0]}
                             alt={product.name}
-                            aspectClassName="aspect-[3/4]"
+                            aspectClassName="aspect-[4/5]"
                             imgClassName="object-top"
                           />
                         ) : (
-                          <div className="flex aspect-[3/4] w-full flex-col items-center justify-center border border-dashed border-line bg-canvas/70 px-1 text-center text-ink-muted">
-                            <ImagePlus className="h-4 w-4 opacity-60" />
-                            <span className="mt-1 text-[9px] font-medium tracking-[0.06em] uppercase opacity-70">
+                          <div className="flex aspect-[4/5] w-full flex-col items-center justify-center border border-dashed border-line bg-canvas/70 px-1 text-center text-ink-muted">
+                            <ImagePlus className="h-3.5 w-3.5 opacity-60" />
+                            <span className="mt-1 text-[8px] font-medium tracking-[0.06em] uppercase opacity-70">
                               No photo
                             </span>
                           </div>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                        <div className="flex items-center justify-between gap-2 text-[10.5px] text-ink-muted">
                           <span className="truncate">{product.category}</span>
                           <span className="font-mono">
                             #{product.displayOrder ?? idx + 1} · {product.published ? 'active' : 'hidden'}
                           </span>
                         </div>
-                        <h3 className="mt-1 font-display text-xl leading-snug text-ink">
+                        <h3 className="mt-0.5 truncate font-display text-[16px] leading-snug text-ink">
                           {product.name}
                         </h3>
-                        <p className="mt-1.5 text-[11px] text-ink-muted">
+                        <p className="mt-1 text-[10.5px] text-ink-muted">
                           {product.images.length} images · {product.collectionIds.length} collection(s)
                         </p>
                       </div>
@@ -1685,9 +1685,9 @@ export function AdminPage() {
               </div>
 
               {editingCollection && (
-                <form onSubmit={submitCollection} className="border border-ink bg-paper p-6 sm:p-8">
-                  <div className="mb-5 flex items-center justify-between border-b border-line pb-4">
-                    <h3 className="font-display text-2xl font-normal text-ink">
+                <form onSubmit={submitCollection} className="border border-ink bg-paper p-5 sm:p-6">
+                  <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+                    <h3 className="font-display text-[20px] font-normal text-ink">
                       {editingCollection.name ? `Edit: ${editingCollection.name}` : 'Create Collection'}
                     </h3>
                     <button
@@ -1695,11 +1695,11 @@ export function AdminPage() {
                       onClick={() => setEditingCollection(null)}
                       aria-label="Close collection editor"
                     >
-                      <X className="h-5 w-5 text-ink-muted hover:text-ink" />
+                      <X className="h-4 w-4 text-ink-muted hover:text-ink" />
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="block text-xs font-medium text-ink">Collection Name *</label>
                       <input
@@ -1709,7 +1709,7 @@ export function AdminPage() {
                         onChange={(e) =>
                           setEditingCollection({ ...editingCollection, name: e.target.value })
                         }
-                        className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:outline-none"
                       />
                     </div>
                     <div>
@@ -1720,7 +1720,7 @@ export function AdminPage() {
                         onChange={(e) =>
                           setEditingCollection({ ...editingCollection, headline: e.target.value })
                         }
-                        className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px] text-ink focus:border-ink focus:outline-none"
                       />
                     </div>
                     <div>
@@ -1734,7 +1734,7 @@ export function AdminPage() {
                             shortDescription: e.target.value,
                           })
                         }
-                        className="mt-1.5 w-full border border-line bg-canvas/40 p-3 text-sm text-ink focus:border-ink focus:outline-none"
+                        className="mt-1 w-full border border-line bg-canvas/40 p-2.5 text-[13px] text-ink focus:border-ink focus:outline-none"
                       />
                     </div>
                     <div>
@@ -1748,7 +1748,7 @@ export function AdminPage() {
                             editorialStory: e.target.value,
                           })
                         }
-                        className="mt-1.5 w-full border border-line bg-canvas/40 p-3 text-sm text-ink focus:border-ink focus:outline-none"
+                        className="mt-1 w-full border border-line bg-canvas/40 p-2.5 text-[13px] text-ink focus:border-ink focus:outline-none"
                       />
                     </div>
                     <div className="space-y-3 sm:col-span-2">
@@ -1925,13 +1925,13 @@ export function AdminPage() {
                 </form>
               )}
 
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {orderedCollections.map((col, idx) => {
                   const assignedCount = state.products.filter(
                     (p) => p.collectionIds.includes(col.id) || p.category.toLowerCase() === col.name.toLowerCase()
                   ).length;
                   return (
-                    <div key={col.id} className="border border-line bg-paper p-4">
+                    <div key={col.id} className="border border-line bg-paper p-3.5">
                       <MediaFrame
                         src={col.coverImage}
                         alt={col.name}
@@ -1940,9 +1940,9 @@ export function AdminPage() {
                         fallbackIndex={`0${idx + 1}`}
                         fallbackTitle={col.name}
                       />
-                      <div className="mt-4 flex items-baseline justify-between gap-2">
-                        <h3 className="font-display text-2xl text-ink">{col.name}</h3>
-                        <span className="font-mono text-[11px] text-ink-muted">
+                      <div className="mt-3 flex items-baseline justify-between gap-2">
+                        <h3 className="font-display text-[18px] text-ink">{col.name}</h3>
+                        <span className="font-mono text-[10.5px] text-ink-muted">
                           {col.visible ? 'Public' : 'Hidden'}
                         </span>
                       </div>
@@ -2061,25 +2061,25 @@ export function AdminPage() {
                   <table className="w-full min-w-[780px] text-left text-xs">
                     <thead className="border-b border-line bg-canvas/60 text-ink-muted">
                       <tr>
-                        <th className="px-5 py-3 font-medium">Reference</th>
-                        <th className="px-5 py-3 font-medium">Submitted</th>
-                        <th className="px-5 py-3 font-medium">Mobile / Email</th>
-                        <th className="px-5 py-3 font-medium">Message</th>
-                        <th className="px-5 py-3 font-medium">Status</th>
-                        <th className="px-5 py-3 font-medium text-right">Actions</th>
+                        <th className="px-4 py-2.5 font-medium">Reference</th>
+                        <th className="px-4 py-2.5 font-medium">Submitted</th>
+                        <th className="px-4 py-2.5 font-medium">Mobile / Email</th>
+                        <th className="px-4 py-2.5 font-medium">Message</th>
+                        <th className="px-4 py-2.5 font-medium">Status</th>
+                        <th className="px-4 py-2.5 font-medium text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
                       {filteredEnquiries.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-5 py-12 text-center text-ink-muted">
+                          <td colSpan={6} className="px-4 py-10 text-center text-ink-muted">
                             No customer requests found.
                           </td>
                         </tr>
                       ) : (
                         filteredEnquiries.map((enq) => (
                           <tr key={enq.id} className="hover:bg-canvas/40">
-                            <td className="px-5 py-4 font-mono text-ink">
+                            <td className="px-4 py-2.5 font-mono text-ink">
                               <button
                                 type="button"
                                 onClick={() => setSelectedEnquiry(enq)}
@@ -2088,23 +2088,23 @@ export function AdminPage() {
                                 {enq.reference ?? enq.id}
                               </button>
                             </td>
-                            <td className="px-5 py-4 font-mono tabular-nums text-ink-muted">
+                            <td className="px-4 py-2.5 font-mono tabular-nums text-ink-muted">
                               {formatReadableDate(enq.createdAt)}
                             </td>
-                            <td className="px-5 py-4">
+                            <td className="px-4 py-2.5">
                               <div className="font-mono text-ink">{enq.mobile || '—'}</div>
                               {enq.email && <div className="text-ink-muted">{enq.email}</div>}
                             </td>
-                            <td className="max-w-[260px] truncate px-5 py-4 text-ink-muted">
+                            <td className="max-w-[260px] truncate px-4 py-2.5 text-ink-muted">
                               {enq.message}
                             </td>
-                            <td className="px-5 py-4">
+                            <td className="px-4 py-2.5">
                               <select
                                 value={enq.status}
                                 onChange={(e) =>
                                   void handleEnquiryStatusChange(enq, e.target.value as EnquiryStatus)
                                 }
-                                className="h-8 border border-line bg-paper px-2 text-xs text-ink focus:border-ink focus:outline-none"
+                                className="h-7 border border-line bg-paper px-2 text-xs text-ink focus:border-ink focus:outline-none"
                               >
                                 {ENQUIRY_STATUSES.map((st) => (
                                   <option key={st} value={st}>
@@ -2113,7 +2113,7 @@ export function AdminPage() {
                                 ))}
                               </select>
                             </td>
-                            <td className="px-5 py-4 text-right">
+                            <td className="px-4 py-2.5 text-right">
                               <div className="inline-flex items-center gap-2">
                                 {enq.mobile && (
                                   <a
@@ -2267,14 +2267,14 @@ export function AdminPage() {
                 Manage confirmed Tamil Nadu addresses, phone numbers, opening hours, and showroom photos.
               </p>
               {editingStore && (
-                <form onSubmit={submitStore} className="border border-ink bg-paper p-6 sm:p-8">
-                  <div className="mb-5 flex items-center justify-between border-b border-line pb-4">
-                    <h3 className="font-display text-2xl text-ink">Edit: {editingStore.name}</h3>
+                <form onSubmit={submitStore} className="border border-ink bg-paper p-5 sm:p-6">
+                  <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+                    <h3 className="font-display text-[20px] text-ink">Edit: {editingStore.name}</h3>
                     <button type="button" onClick={() => setEditingStore(null)}>
-                      <X className="h-5 w-5 text-ink-muted hover:text-ink" />
+                      <X className="h-4 w-4 text-ink-muted hover:text-ink" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                     <label className="block text-xs text-ink">
                       Store Name *
                       <input
@@ -2282,7 +2282,7 @@ export function AdminPage() {
                         required
                         value={editingStore.name}
                         onChange={(e) => setEditingStore({ ...editingStore, name: e.target.value })}
-                        className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                        className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px]"
                       />
                     </label>
                     <label className="block text-xs text-ink">
@@ -2371,11 +2371,11 @@ export function AdminPage() {
               )}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {state.stores.map((store) => (
-                  <div key={store.id} className="border border-line bg-paper p-5">
-                    <p className="font-mono text-[11px] text-ink-muted">STORE {store.code}</p>
-                    <h3 className="mt-1 font-display text-2xl text-ink">{store.name}</h3>
+                  <div key={store.id} className="border border-line bg-paper p-4">
+                    <p className="font-mono text-[10.5px] text-ink-muted">STORE {store.code}</p>
+                    <h3 className="mt-0.5 font-display text-[19px] text-ink">{store.name}</h3>
                     <p className="mt-1 text-xs text-ink-muted">{store.address}</p>
-                    <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs">
+                    <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-xs">
                       <button
                         type="button"
                         onClick={() => setEditingStore(store)}
@@ -2401,11 +2401,11 @@ export function AdminPage() {
 
           {/* BRAND STUDIO: THEME */}
           {activeTab === 'theme' && (
-            <div className="space-y-6">
-              <p className="text-[13px] text-ink-muted">
+            <div className="space-y-5">
+              <p className="text-[12.5px] text-ink-muted">
                 Customize presets, light/dark mode, colours, font styles, and font size across the public storefront.
               </p>
-              <div className="jog-admin-card p-6 sm:p-8">
+              <div className="jog-admin-card p-5 sm:p-6">
                 <ThemeControls />
               </div>
             </div>
@@ -2413,25 +2413,25 @@ export function AdminPage() {
 
           {/* BRAND STUDIO: CONTENT & SQL SCHEMA */}
           {activeTab === 'content' && (
-            <div className="space-y-8">
+            <div className="space-y-6">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   updateSiteContent(contentDraft);
                 }}
-                className="border border-line bg-paper p-6 sm:p-8"
+                className="border border-line bg-paper p-5 sm:p-6"
               >
-                <h2 className="font-display text-3xl font-normal text-ink">
+                <h2 className="font-display text-[22px] font-normal text-ink">
                   Homepage &amp; Contact Settings
                 </h2>
-                <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="block text-xs text-ink">
                     Hero Headline
                     <input
                       type="text"
                       value={contentDraft.heroHeadline}
                       onChange={(e) => setContentDraft({ ...contentDraft, heroHeadline: e.target.value })}
-                      className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                      className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px]"
                     />
                   </label>
                   <label className="block text-xs text-ink">
@@ -2440,7 +2440,7 @@ export function AdminPage() {
                       type="text"
                       value={contentDraft.contactPhone ?? ''}
                       onChange={(e) => setContentDraft({ ...contentDraft, contactPhone: e.target.value || undefined })}
-                      className="mt-1.5 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                      className="mt-1 h-9 w-full border border-line bg-canvas/40 px-3 text-[13px]"
                     />
                   </label>
                   <label className="block text-xs text-ink sm:col-span-2">
@@ -2449,11 +2449,11 @@ export function AdminPage() {
                       rows={2}
                       value={contentDraft.heroStatement}
                       onChange={(e) => setContentDraft({ ...contentDraft, heroStatement: e.target.value })}
-                      className="mt-1.5 w-full border border-line bg-canvas/40 p-3 text-sm"
+                      className="mt-1 w-full border border-line bg-canvas/40 p-2.5 text-[13px]"
                     />
                   </label>
                 </div>
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
                   <button
                     type="button"
                     onClick={resetAllData}
@@ -2462,16 +2462,16 @@ export function AdminPage() {
                     <RotateCcw className="h-3.5 w-3.5" />
                     Reset Local Archive
                   </button>
-                  <button type="submit" className="jog-btn-primary px-6 py-2.5 text-xs font-medium">
+                  <button type="submit" className="jog-btn-primary px-5 py-2 text-xs font-medium">
                     Save Settings
                   </button>
                 </div>
               </form>
 
-              <div className="border border-line bg-paper p-6 sm:p-8">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="border border-line bg-paper p-5 sm:p-6">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
-                    <h3 className="font-display text-2xl font-normal text-ink">
+                    <h3 className="font-display text-[19px] font-normal text-ink">
                       JOGFASHION Supabase Alignment SQL
                     </h3>
                     <p className="mt-1 text-xs text-ink-muted">

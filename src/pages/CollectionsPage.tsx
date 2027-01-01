@@ -159,17 +159,17 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
 
     if (!collection) {
       return (
-        <main className="mx-auto max-w-[1440px] px-5 pt-36 pb-28 sm:px-8 lg:px-14">
+        <main className="mx-auto max-w-[1280px] px-4 pt-24 pb-16 sm:px-6 lg:px-10">
           <p className="type-label text-ink-muted">Collections</p>
-          <h1 className="type-page mt-3 text-ink">
+          <h1 className="type-page mt-2.5 text-ink">
             {catalogLoading ? 'Loading collection…' : 'Collection not found'}
           </h1>
           <button
             type="button"
             onClick={() => navigate('/collections')}
-            className="jog-btn-secondary mt-8 inline-flex min-h-[48px] items-center gap-2 px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+            className="jog-btn-secondary mt-6 inline-flex min-h-[40px] items-center gap-2 px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Return to Collections
           </button>
         </main>
@@ -202,7 +202,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
     return (
       <main className="bg-canvas text-ink">
         {/* 1. Full-bleed Campaign Hero with Giant White Serif Title (Reference 01:09) */}
-        <section className="relative flex min-h-[92svh] w-full flex-col justify-between overflow-hidden bg-[#141412] text-[#FBF9F4]">
+        <section className="relative flex min-h-[68svh] max-h-[620px] w-full flex-col justify-between overflow-hidden bg-[#141412] text-[#FBF9F4]">
           <div className="absolute inset-0">
             <img
               src={collection.coverImage || chapterCfg.heroImage}
@@ -218,25 +218,25 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
             />
           </div>
 
-          <div className="relative z-10 flex flex-col items-center px-5 pt-28 text-center sm:pt-32">
-            <p className="font-sans text-[11px] font-medium tabular-nums tracking-[0.22em] uppercase text-[#FBF9F4]/80">
+          <div className="relative z-10 flex flex-col items-center px-5 pt-20 text-center sm:pt-24">
+            <p className="font-sans text-[10.5px] font-medium tabular-nums tracking-[0.22em] uppercase text-[#FBF9F4]/80">
               0{colIndex + 1} · {chapterCfg.prefixLabel}
             </p>
-            <h1 className="mt-2 font-display text-[clamp(3.8rem,13vw,11rem)] leading-[0.86] font-normal tracking-[-0.035em] text-[#FBF9F4]">
+            <h1 className="mt-2 font-display text-[clamp(2.8rem,8.2vw,6.5rem)] leading-[0.88] font-normal tracking-[-0.03em] text-[#FBF9F4]">
               {chapterCfg.displayWord}
             </h1>
           </div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-wrap items-end justify-between gap-4 px-5 pb-10 sm:px-8 lg:px-14">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-wrap items-end justify-between gap-4 px-4 pb-8 sm:px-6 lg:px-10">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="inline-flex min-h-[42px] items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#FBF9F4]/85 transition-colors hover:text-[#FF4D0D]"
+              className="inline-flex min-h-[36px] items-center gap-1.5 font-sans text-[10.5px] font-semibold tracking-[0.16em] uppercase text-[#FBF9F4]/85 transition-colors hover:text-[#FF4D0D]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Gallery
             </button>
-            <p className="font-sans text-[11px] tracking-[0.14em] uppercase text-[#FBF9F4]/72">
+            <p className="font-sans text-[10.5px] tracking-[0.14em] uppercase text-[#FBF9F4]/72">
               {collection.headline}
             </p>
           </div>
@@ -244,15 +244,15 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
 
         {/* 2. Dark Centered Portrait + Minimal Credits Band (Reference 01:13) */}
         <section className="relative bg-[#141412] text-[#FBF9F4]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-28">
+          <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:py-16">
             <div className="lg:col-span-4">
-              <p className="font-sans text-[11px] tracking-[0.18em] uppercase text-[#FF4D0D]">
+              <p className="font-sans text-[10.5px] tracking-[0.18em] uppercase text-[#FF4D0D]">
                 Chapter 0{colIndex + 1}
               </p>
-              <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.02] text-[#FBF9F4]">
+              <h2 className="mt-2.5 font-display text-[clamp(1.6rem,2.6vw,2.35rem)] leading-[1.06] text-[#FBF9F4]">
                 {collection.name}
               </h2>
-              <p className="mt-4 max-w-[36ch] text-[15px] leading-[1.7] text-[#C9BFB0]">
+              <p className="mt-3 max-w-[36ch] text-[13.5px] leading-[1.65] text-[#C9BFB0]">
                 {collection.shortDescription}
               </p>
             </div>
@@ -261,26 +261,26 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
               <MediaFrame
                 src={collection.coverImage || chapterCfg.thumbnail}
                 alt={`${collection.name} lead study`}
-                aspectClassName="aspect-[3/4]"
+                aspectClassName="aspect-[4/5]"
                 darkSurface
                 fallbackTitle={collection.name}
               />
             </div>
 
-            <div className="space-y-6 lg:col-span-4 lg:pl-6">
-              <p className="text-[14.5px] leading-[1.72] text-[#FBF9F4]/80">
+            <div className="space-y-5 lg:col-span-4 lg:pl-4">
+              <p className="text-[13.5px] leading-[1.65] text-[#FBF9F4]/80">
                 {collection.editorialStory}
               </p>
-              <dl className="divide-y divide-[#FBF9F4]/14 border-y border-[#FBF9F4]/14 text-[12px]">
-                <div className="flex justify-between gap-4 py-3">
+              <dl className="divide-y divide-[#FBF9F4]/14 border-y border-[#FBF9F4]/14 text-[11.5px]">
+                <div className="flex justify-between gap-4 py-2.5">
                   <dt className="tracking-[0.14em] uppercase text-[#8B867D]">Category</dt>
                   <dd className="text-right font-medium text-[#FBF9F4]">{collection.name}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-3">
+                <div className="flex justify-between gap-4 py-2.5">
                   <dt className="tracking-[0.14em] uppercase text-[#8B867D]">Availability</dt>
                   <dd className="text-right font-medium text-[#FBF9F4]">Four Tamil Nadu Stores</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-3">
+                <div className="flex justify-between gap-4 py-2.5">
                   <dt className="tracking-[0.14em] uppercase text-[#8B867D]">Pieces</dt>
                   <dd className="text-right font-medium tabular-nums text-[#FBF9F4]">
                     {String(relatedProducts.length).padStart(2, '0')} Published
@@ -295,10 +295,10 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                     subject: `Enquiry: ${collection.name}`,
                   })
                 }
-                className="group jog-btn-accent inline-flex min-h-[46px] items-center gap-2 px-7 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase"
+                className="group jog-btn-accent inline-flex min-h-[40px] items-center gap-2 px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
               >
                 <span>Enquire About {collection.name}</span>
-                <ArrowUpRight className="jog-arrow h-4 w-4" />
+                <ArrowUpRight className="jog-arrow h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -307,20 +307,20 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
         {/* 3. Warm Ivory Gallery Around Giant Centered Initial Letter (Reference 01:17–01:24) */}
         <div
           ref={galleryRef}
-          className="relative overflow-x-clip bg-canvas py-24 sm:py-32"
+          className="relative overflow-x-clip bg-canvas py-14 sm:py-20"
         >
           {/* Anchored Initial Letter */}
           <div
             aria-hidden="true"
-            className="pointer-events-none sticky top-[18svh] z-0 -mb-[56svh] flex h-[56svh] items-center justify-center"
+            className="pointer-events-none sticky top-[18svh] z-0 -mb-[48svh] flex h-[48svh] items-center justify-center"
           >
-            <span className="select-none font-display text-[clamp(14rem,32vw,28rem)] leading-none font-normal text-ink/90">
+            <span className="select-none font-display text-[clamp(9rem,20vw,17rem)] leading-none font-normal text-ink/90">
               {chapterCfg.initialLetter}
             </span>
           </div>
 
-          <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
-            <div className="grid grid-cols-1 gap-y-16 md:grid-cols-12 md:gap-x-8 md:gap-y-24">
+          <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 gap-y-12 md:grid-cols-12 md:gap-x-6 md:gap-y-16">
               {chapterCfg.plates.map((plate, idx) => {
                 const layout =
                   idx === 0
@@ -373,25 +373,25 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
 
         {/* 4. Published Catalogue Pieces in This Collection */}
         <section className="relative z-20 border-t border-line bg-paper">
-          <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-14 lg:py-24">
-            <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-end">
+          <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
+            <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-end">
               <div>
                 <p className="type-label text-ink-muted">Catalogue</p>
-                <h2 className="type-page mt-2 text-ink">{collection.name} Selection</h2>
+                <h2 className="type-page mt-1.5 text-ink">{collection.name} Selection</h2>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('/catalogue')}
-                className="group jog-link-underline min-h-[44px] w-fit font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+                className="group jog-link-underline min-h-[36px] w-fit font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-ink"
               >
                 <span>Full Catalogue</span>
-                <ArrowRight className="jog-arrow-right h-4 w-4 text-[#FF4D0D]" />
+                <ArrowRight className="jog-arrow-right h-3.5 w-3.5 text-[#FF4D0D]" />
               </button>
             </div>
 
             {relatedProducts.length === 0 ? (
-              <div className="mt-10 flex flex-col justify-between gap-6 border border-line bg-canvas p-8 sm:flex-row sm:items-center sm:p-10">
-                <p className="max-w-xl text-[15px] leading-relaxed text-ink-muted">
+              <div className="mt-7 flex flex-col justify-between gap-5 border border-line bg-canvas p-6 sm:flex-row sm:items-center sm:p-8">
+                <p className="max-w-xl text-[14px] leading-relaxed text-ink-muted">
                   No {collection.name.toLowerCase()} pieces are currently published in the online catalogue. Contact our store team for in-store availability.
                 </p>
                 <button
@@ -402,13 +402,13 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                       subject: `Availability: ${collection.name}`,
                     })
                   }
-                  className="jog-btn-primary inline-flex min-h-[46px] shrink-0 items-center px-7 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                  className="jog-btn-primary inline-flex min-h-[40px] shrink-0 items-center px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
                 >
                   Enquire Now
                 </button>
               </div>
             ) : (
-              <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-8">
+              <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
                 {relatedProducts.map((product, idx) => {
                   const primary = product.images[0];
                   const secondaryImg = product.images[1];
@@ -418,7 +418,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                         <button
                           type="button"
                           onClick={() => navigate(`/products/${product.slug}`)}
-                          className="relative block w-full overflow-hidden bg-[#E4DFD5] text-left aspect-[3/4]"
+                          className="relative block w-full overflow-hidden bg-[#E4DFD5] text-left aspect-[4/5]"
                           aria-label={`View ${product.name}`}
                         >
                           {primary ? (
@@ -453,20 +453,20 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                           ) : (
                             <MediaFrame
                               alt={product.name}
-                              aspectClassName="aspect-[3/4]"
+                              aspectClassName="aspect-[4/5]"
                               fallbackTitle={collection.name}
                             />
                           )}
                         </button>
-                        <div className="mt-4 flex items-start justify-between gap-2">
+                        <div className="mt-2.5 flex items-start justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => navigate(`/products/${product.slug}`)}
-                            className="text-left font-display text-[1.15rem] text-ink transition-colors hover:text-[#C23500] sm:text-[1.28rem]"
+                            className="text-left font-display text-[1rem] text-ink transition-colors hover:text-[#C23500] sm:text-[1.08rem]"
                           >
                             {product.name}
                           </button>
-                          <ArrowUpRight className="jog-arrow mt-1 h-4 w-4 shrink-0 text-[#FF4D0D]" />
+                          <ArrowUpRight className="jog-arrow mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF4D0D]" />
                         </div>
                       </article>
                     </FadeUp>
@@ -490,7 +490,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                   nextColIdx
                 )
               }
-              className="group relative flex min-h-[72svh] w-full flex-col items-center justify-center overflow-hidden px-6 text-center text-[#FBF9F4]"
+              className="group relative flex min-h-[48svh] max-h-[480px] w-full flex-col items-center justify-center overflow-hidden px-6 text-center text-[#FBF9F4]"
             >
               <img
                 src={nextCfg.heroImage}
@@ -502,10 +502,10 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                 className="absolute inset-0 bg-[#141412]/42 transition-opacity group-hover:bg-[#141412]/30"
               />
               <div className="relative z-10">
-                <p className="font-sans text-[11px] font-medium tracking-[0.22em] uppercase text-[#FBF9F4]/80">
+                <p className="font-sans text-[10.5px] font-medium tracking-[0.22em] uppercase text-[#FBF9F4]/80">
                   Next Chapter · 0{nextColIdx + 1}
                 </p>
-                <p className="mt-2 font-display text-[clamp(3.6rem,11vw,9.5rem)] leading-[0.88] text-[#FBF9F4]">
+                <p className="mt-2 font-display text-[clamp(2.6rem,7.5vw,6rem)] leading-[0.88] text-[#FBF9F4]">
                   {nextCfg.displayWord}
                 </p>
               </div>
@@ -542,31 +542,31 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
      ================================================================ */
   if (visibleCollections.length === 0) {
     return (
-      <main className="bg-canvas pt-[76px] text-ink">
-        <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-14">
+      <main className="bg-canvas pt-[58px] text-ink">
+        <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-10">
           <p className="type-label text-ink-muted">JOG – John O&apos; Groats</p>
-          <h1 className="type-monumental mt-3 text-ink">Collections</h1>
-          <div className="mt-10 border border-line bg-paper p-8 sm:p-12">
+          <h1 className="type-monumental mt-2.5 text-ink">Collections</h1>
+          <div className="mt-7 border border-line bg-paper p-6 sm:p-8">
             <h2 className="type-section text-ink">
               {catalogLoading
                 ? 'Loading collections…'
                 : 'No collections are currently published.'}
             </h2>
-            <p className="type-body mt-3 max-w-xl text-ink-muted">
+            <p className="type-body mt-2.5 max-w-xl text-ink-muted">
               Browse the full catalogue or contact our four Tamil Nadu stores for current in-store arrivals.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={() => navigate('/catalogue')}
-                className="jog-btn-primary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                className="jog-btn-primary inline-flex min-h-[40px] items-center px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
               >
                 Browse Catalogue
               </button>
               <button
                 type="button"
                 onClick={() => openEnquiryModal({ enquiryType: 'General Enquiry' })}
-                className="jog-btn-secondary inline-flex min-h-[46px] items-center px-6 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase"
+                className="jog-btn-secondary inline-flex min-h-[40px] items-center px-5 font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase"
               >
                 Enquire Now
               </button>
@@ -584,7 +584,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
   return (
     <main className="relative bg-[#141412] text-[#FBF9F4]">
       {/* Full-bleed horizontal editorial slide showcase */}
-      <section className="relative flex h-[100svh] w-full items-center justify-center overflow-hidden bg-[#141412]">
+      <section className="relative flex h-[72svh] min-h-[460px] max-h-[620px] w-full items-center justify-center overflow-hidden bg-[#141412]">
         <AnimatePresence mode="wait">
           {activeSlide && (
             <motion.div
@@ -613,7 +613,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
         {/* Centered Monumental Title */}
         {activeSlide && (
           <div className="relative z-10 flex flex-col items-center px-6 text-center">
-            <p className="font-sans text-[11px] font-medium tabular-nums tracking-[0.22em] uppercase text-[#FBF9F4]/80">
+            <p className="font-sans text-[10.5px] font-medium tabular-nums tracking-[0.22em] uppercase text-[#FBF9F4]/80">
               {String(safeSlide + 1).padStart(2, '0')} / {String(visibleCollections.length).padStart(2, '0')} · {activeCfg.prefixLabel}
             </p>
             <button
@@ -632,10 +632,10 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
               }}
               className="group mt-2 text-center focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#FF4D0D]"
             >
-              <h1 className="font-display text-[clamp(3.8rem,13vw,11rem)] leading-[0.86] font-normal tracking-[-0.035em] text-[#FBF9F4] transition-opacity group-hover:opacity-85">
+              <h1 className="font-display text-[clamp(2.8rem,8.2vw,6.5rem)] leading-[0.88] font-normal tracking-[-0.03em] text-[#FBF9F4] transition-opacity group-hover:opacity-85">
                 {activeCfg.displayWord}
               </h1>
-              <span className="mt-6 inline-flex items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.18em] uppercase text-[#FBF9F4]/90 underline underline-offset-4 group-hover:text-[#FF4D0D]">
+              <span className="mt-4 inline-flex items-center gap-2 font-sans text-[10.5px] font-semibold tracking-[0.18em] uppercase text-[#FBF9F4]/90 underline underline-offset-4 group-hover:text-[#FF4D0D]">
                 Enter Collection
                 <ArrowUpRight className="jog-arrow h-3.5 w-3.5" />
               </span>
@@ -654,7 +654,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                 )
               }
               aria-label="Previous collection slide"
-              className="absolute top-1/2 left-4 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#FBF9F4]/25 bg-[#141412]/40 text-[#FBF9F4] transition-colors hover:border-[#FBF9F4] hover:bg-[#FBF9F4] hover:text-[#141412] sm:flex lg:left-8"
+              className="absolute top-1/2 left-4 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#FBF9F4]/25 bg-[#141412]/40 text-[#FBF9F4] transition-colors hover:border-[#FBF9F4] hover:bg-[#FBF9F4] hover:text-[#141412] sm:flex lg:left-8"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -664,7 +664,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                 setSlideIdx((prev) => (prev + 1) % visibleCollections.length)
               }
               aria-label="Next collection slide"
-              className="absolute top-1/2 right-4 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#FBF9F4]/25 bg-[#141412]/40 text-[#FBF9F4] transition-colors hover:border-[#FBF9F4] hover:bg-[#FBF9F4] hover:text-[#141412] sm:flex lg:right-8"
+              className="absolute top-1/2 right-4 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#FBF9F4]/25 bg-[#141412]/40 text-[#FBF9F4] transition-colors hover:border-[#FBF9F4] hover:bg-[#FBF9F4] hover:text-[#141412] sm:flex lg:right-8"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -674,13 +674,13 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
 
       {/* Clean Accessible Editorial Index Below the Showcase */}
       <section className="relative z-20 bg-canvas text-ink">
-        <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-14 lg:py-24">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
           <p className="type-label text-ink-muted">JOG – John O&apos; Groats</p>
-          <h2 className="type-page mt-2 text-ink">
+          <h2 className="type-page mt-1.5 text-ink">
             {visibleCollections.length === 3 ? 'All Three Collections' : 'All Collections'}
           </h2>
 
-          <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 lg:gap-12">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:gap-8">
             {visibleCollections.map((col, idx) => {
               const cfg = getChapterDisplay(col);
               return (
@@ -710,20 +710,20 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                     <MediaFrame
                       src={col.coverImage || cfg.thumbnail}
                       alt={col.name}
-                      aspectClassName="aspect-[3/4]"
+                      aspectClassName="aspect-[4/5]"
                       imgClassName="group-hover:scale-[1.04]"
                       fallbackIndex={`0${idx + 1}`}
                       fallbackTitle={col.name}
                     />
                   </button>
-                  <div className="mt-4">
-                    <span className="font-sans text-[11px] font-semibold tabular-nums tracking-[0.14em] uppercase text-[#C23500]">
+                  <div className="mt-3">
+                    <span className="font-sans text-[10.5px] font-semibold tabular-nums tracking-[0.14em] uppercase text-[#C23500]">
                       0{idx + 1} · {col.name}
                     </span>
-                    <h3 className="mt-1 font-display text-[1.65rem] leading-tight text-ink">
+                    <h3 className="mt-1 font-display text-[1.3rem] leading-tight text-ink">
                       {col.headline}
                     </h3>
-                    <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-muted">
+                    <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
                       {col.shortDescription}
                     </p>
                     <button
@@ -731,7 +731,7 @@ export function CollectionsPage({ slug, onCollectionNavigate }: CollectionsPageP
                       onClick={() =>
                         openCollection(col.slug, cfg.heroImage || col.coverImage, col.name, idx)
                       }
-                      className="group jog-link-rule mt-5 min-h-[40px] font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-ink"
+                      className="group jog-link-rule mt-3.5 min-h-[36px] font-sans text-[10.5px] font-semibold tracking-[0.14em] uppercase text-ink"
                     >
                       <span>Explore {col.name}</span>
                       <ArrowRight className="jog-arrow-right h-3.5 w-3.5 text-[#FF4D0D]" />

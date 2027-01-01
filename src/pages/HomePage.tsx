@@ -338,7 +338,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
                   <motion.h1
                     layout
                     transition={{ duration: 0.48, ease: EDITORIAL_EASE }}
-                    className="font-display text-[clamp(3.75rem,13.5vw,11.5rem)] leading-[0.86] font-normal tracking-[-0.035em] text-ink"
+                    className="font-display text-[clamp(2.75rem,9vw,7.25rem)] leading-[0.88] font-normal tracking-[-0.032em] text-ink"
                   >
                     {titleCondensed
                       ? activeChapter.initialLetter
@@ -346,7 +346,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
                   </motion.h1>
 
                   <span
-                    className={`mt-2 ml-1.5 font-sans text-[11px] font-medium tabular-nums tracking-[0.06em] text-ink-muted transition-opacity duration-300 sm:mt-4 sm:ml-2.5 sm:text-[12px] ${
+                    className={`mt-2 ml-1.5 font-sans text-[10.5px] font-medium tabular-nums tracking-[0.06em] text-ink-muted transition-opacity duration-300 sm:mt-3 sm:ml-2 sm:text-[11px] ${
                       titleCondensed ? 'opacity-0' : 'opacity-100'
                     }`}
                   >
@@ -364,7 +364,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
             key={chapter.slug}
             id={`jog-exhibit-${chapterIdx}`}
             aria-label={chapter.fullName}
-            className="exhibit-chapter relative mx-auto max-w-[1440px] px-4 pt-24 pb-32 sm:px-8 sm:pt-28 sm:pb-44 lg:px-14 lg:pt-20 lg:pb-56"
+            className="exhibit-chapter relative mx-auto max-w-[1280px] px-4 pt-16 pb-20 sm:px-6 sm:pt-20 sm:pb-24 lg:px-10 lg:pt-16 lg:pb-32"
           >
             {/* Opening Spacer & Accessible Screen-Reader Chapter Heading */}
             <h2 className="sr-only">
@@ -394,7 +394,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
             </div>
 
             {/* Asymmetric Overlapping Exhibition Plates Grid */}
-            <div className="relative grid grid-cols-1 gap-y-12 md:grid-cols-12 md:gap-x-6 md:gap-y-20 lg:gap-x-10 lg:gap-y-28">
+            <div className="relative grid grid-cols-1 gap-y-10 md:grid-cols-12 md:gap-x-5 md:gap-y-14 lg:gap-x-8 lg:gap-y-16">
               {chapter.plates.map((plate, plateIdx) => {
                 const isFront = plate.zLayer === 'front';
                 // Frame 1 & 2 eager for immediate visual richness on load
@@ -451,7 +451,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
             </div>
 
             {/* Quiet centered chapter link at foot of chapter */}
-            <div className="relative z-20 mt-16 flex justify-center md:mt-28">
+            <div className="relative z-20 mt-12 flex justify-center md:mt-16">
               <button
                 type="button"
                 onClick={(e) =>
@@ -489,12 +489,12 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
           and Instagram link without cluttering the opening gallery canvas.
          ================================================================ */}
       <section className="relative z-20 border-t border-line bg-canvas text-ink">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-end gap-8 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:px-14 lg:py-22">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-end gap-6 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-16">
           <FadeUp className="lg:col-span-7">
             <p className="type-label text-[#C23500]">
               {content.brandName} · {content.fullName} — Tamil Nadu
             </p>
-            <h2 className="type-page mt-3 text-ink">
+            <h2 className="type-page mt-2.5 text-ink">
               Modern Menswear.{' '}
               <span className="font-serif-accent">Timeless Character.</span>
             </h2>
@@ -504,7 +504,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
             <button
               type="button"
               onClick={() => navigate('/about')}
-              className="group jog-link-rule mt-6 min-h-[40px] font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-ink"
+              className="group jog-link-rule mt-5 min-h-[36px] font-sans text-[10.5px] font-semibold tracking-[0.15em] uppercase text-ink"
             >
               <span>Read Our Story</span>
               <ArrowUpRight className="jog-arrow h-3.5 w-3.5 text-[#FF4D0D]" />
@@ -514,25 +514,25 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
       </section>
 
       <section className="relative z-20 border-t border-line bg-paper text-ink">
-        <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 sm:py-24 lg:px-14 lg:py-28">
-          <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 md:flex-row md:items-end">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
+          <div className="flex flex-col justify-between gap-3 border-b border-line pb-5 md:flex-row md:items-end">
             <FadeUp>
               <p className="type-label text-ink-muted">Physical Retail Presence</p>
-              <h2 className="type-page mt-2 text-ink">
+              <h2 className="type-page mt-1.5 text-ink">
                 Four Stores Across Tamil Nadu
               </h2>
             </FadeUp>
             <button
               type="button"
               onClick={() => navigate('/stores')}
-              className="group jog-link-underline min-h-[44px] w-fit font-sans text-[11.5px] font-semibold tracking-[0.12em] uppercase text-ink"
+              className="group jog-link-underline min-h-[38px] w-fit font-sans text-[10.5px] font-semibold tracking-[0.12em] uppercase text-ink"
             >
               <span>All Store Details</span>
-              <ArrowUpRight className="jog-arrow h-4 w-4 text-[#FF4D0D]" />
+              <ArrowUpRight className="jog-arrow h-3.5 w-3.5 text-[#FF4D0D]" />
             </button>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Crossfading Store Photograph (Desktop) */}
             <div className="hidden lg:col-span-6 lg:block">
               <div className="relative overflow-hidden bg-[#E4DFD5] aspect-[4/3]">
@@ -601,21 +601,21 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
                         );
                       }}
                       aria-expanded={isMobileOpen}
-                      className="flex w-full items-center justify-between gap-4 px-3 py-6 text-left sm:px-5"
+                      className="flex w-full items-center justify-between gap-4 px-3 py-4 text-left sm:px-4"
                     >
-                      <div className="flex items-baseline gap-4">
+                      <div className="flex items-baseline gap-3.5">
                         <span
-                          className={`font-sans text-[11px] font-semibold tabular-nums tracking-[0.14em] ${
+                          className={`font-sans text-[10.5px] font-semibold tabular-nums tracking-[0.14em] ${
                             isActive ? 'text-[#C23500]' : 'text-ink-muted'
                           }`}
                         >
                           {store.code}
                         </span>
                         <div>
-                          <h3 className="font-display text-[1.45rem] leading-tight text-ink sm:text-[1.7rem]">
+                          <h3 className="font-display text-[1.2rem] leading-tight text-ink sm:text-[1.35rem]">
                             {store.name}
                           </h3>
-                          <p className="mt-1 text-[13.5px] text-ink-muted">
+                          <p className="mt-0.5 text-[12.5px] text-ink-muted">
                             {store.landmark}
                           </p>
                         </div>
@@ -719,14 +719,14 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
 
       {/* Inline Enquiry + Instagram Journal */}
       <section className="relative z-20 border-t border-line bg-canvas text-ink">
-        <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 sm:py-24 lg:px-14 lg:py-28">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Inline Validated Enquiry Form */}
             <div className="lg:col-span-6">
               <FadeUp>
                 <p className="type-label text-[#C23500]">Store Assistance</p>
-                <h2 className="type-page mt-2 text-ink">Send an Enquiry</h2>
-                <p className="type-body mt-4 max-w-[48ch] text-ink-muted">
+                <h2 className="type-page mt-1.5 text-ink">Send an Enquiry</h2>
+                <p className="type-body mt-2.5 max-w-[46ch] text-ink-muted">
                   Ask about Casual Shirts, Cotton Trousers, Denim availability, or visiting any of our four stores across Tamil Nadu.
                 </p>
               </FadeUp>
@@ -899,7 +899,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
                 <InstagramLink showUsername />
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="mt-5 grid grid-cols-2 gap-3">
                 {content.socialImages.slice(0, 4).map((img, idx) => (
                   <a
                     key={`ig-${idx}`}
@@ -912,7 +912,7 @@ export function HomePage({ onCollectionNavigate }: HomePageProps) {
                     <MediaFrame
                       src={img}
                       alt={`JOG menswear look ${idx + 1}`}
-                      aspectClassName="aspect-[3/4]"
+                      aspectClassName="aspect-[4/5]"
                       imgClassName={`${getSocialFocusClass(idx)} group-hover:scale-[1.04]`}
                       fallbackTitle="JOG"
                     />
