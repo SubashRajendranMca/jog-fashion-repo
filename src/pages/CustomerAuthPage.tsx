@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { useBrand } from '../context/BrandContext';
 import { BrandLogo } from '../components/BrandLogo';
-import { CustomerAuthForm } from '../components/CustomerAuthForm';
+import { CustomerAuthForm, type CustomerAuthMode } from '../components/CustomerAuthForm';
 
 export function CustomerAuthPage() {
   const {
@@ -12,7 +12,7 @@ export function CustomerAuthPage() {
     signOutCustomer,
   } = useBrand();
 
-  const [mode, setMode] = useState<'signin' | 'register'>('signin');
+  const [mode, setMode] = useState<CustomerAuthMode>('signin');
 
   if (authUser) {
     return (
@@ -73,7 +73,11 @@ export function CustomerAuthPage() {
           <BrandLogo variant="dark" size="md" />
           <p className="type-label mt-5 text-[#C23500]">JOG – John O&apos; Groats</p>
           <h1 className="type-section mt-2 text-ink">
-            {mode === 'signin' ? 'Customer Sign In' : 'Create Account'}
+            {mode === 'signin'
+              ? 'Customer Sign In'
+              : mode === 'register'
+                ? 'Create Account'
+                : 'Reset Password'}
           </h1>
           <p className="mt-2.5 text-[14px] leading-relaxed text-ink-muted">
             Sign in or register to stay connected with JOG. Customer accounts do not grant access to the Admin Dashboard.

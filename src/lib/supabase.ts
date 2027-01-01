@@ -13,8 +13,38 @@ import type {
 
 const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
 const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
-export const SUPABASE_BUCKET =
-  ((import.meta.env.VITE_SUPABASE_STORAGE_BUCKET as string | undefined)?.trim() || 'catalog');
+
+/**
+ * Sanitizes VITE_SUPABASE_STORAGE_BUCKET (strips accidental quotes, whitespace,
+ * slashes, or uppercase pasted in hosting dashboards like Vercel) and falls
+ * back to 'catalog' if the value is invalid for Supabase Storage.
+ */
+export function sanitizeBucketName(raw?: string): string {
+  const cleaned = (raw ?? '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .replace(/^\/+|\/+$/g, '')
+    .trim()
+    .toLowerCase();
+  if (/^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/.test(cleaned)) {
+    return cleaned;
+  }
+  return 'catalog';
+}
+
+export const SUPABASE_BUCKET = sanitizeBucketName(
+  import.meta.env.VITE_SUPABASE_STORAGE_BUCKET as string | undefined
+);
+
+export class StorageUploadError extends Error {
+  readonly isBucketOrPolicyIssue: boolean;
+
+  constructor(message: string, isBucketOrPolicyIssue = false) {
+    super(message);
+    this.name = 'StorageUploadError';
+    this.isBucketOrPolicyIssue = isBucketOrPolicyIssue;
+  }
+}
 
 function normalizeSupabaseUrl(value: string): string {
   if (!value) return '';
@@ -101,32 +131,99 @@ export async function checkIsAdminUser(user: User | null): Promise<boolean> {
   return false;
 }
 
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
+
+function inferImageExtAndMime(file: File | Blob, filenameHint?: string): { ext: string; mime: string } {
+  const rawMime = (file.type || '').toLowerCase();
+  const hint = (filenameHint ?? '').toLowerCase();
+  if (rawMime === 'image/png' || hint.endsWith('.png')) return { ext: 'png', mime: 'image/png' };
+  if (rawMime === 'image/webp' || hint.endsWith('.webp')) return { ext: 'webp', mime: 'image/webp' };
+  if (rawMime === 'image/gif' || hint.endsWith('.gif')) return { ext: 'gif', mime: 'image/gif' };
+  if (rawMime === 'image/avif' || hint.endsWith('.avif')) return { ext: 'avif', mime: 'image/avif' };
+  return { ext: 'jpg', mime: 'image/jpeg' };
+}
+
+function isBucketOrPolicyErrorMessage(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes('bucket name invalid') ||
+    lower.includes('bucket not found') ||
+    lower.includes('no such bucket') ||
+    lower.includes('invalid bucket') ||
+    lower.includes('row-level security') ||
+    lower.includes('policy') ||
+    lower.includes('not authorized') ||
+    lower.includes('unauthorized') ||
+    lower.includes('permission denied')
+  );
+}
+
 export async function uploadCatalogImage(
   file: File | Blob,
   folder: 'products' | 'collections',
   filenameHint?: string
 ): Promise<string> {
   if (!supabase) {
-    throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+    throw new StorageUploadError(
+      'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
+      true
+    );
   }
-  const safeName = (filenameHint ?? 'image.jpg')
-    .toLowerCase()
-    .replace(/[^a-z0-9.\-_]/g, '-')
-    .replace(/-+/g, '-');
-  const ext = safeName.includes('.') ? '' : '.jpg';
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}${ext}`;
 
-  const { error } = await supabase.storage.from(SUPABASE_BUCKET).upload(path, file, {
-    cacheControl: '3600',
-    upsert: false,
-    contentType: file.type || 'image/jpeg',
-  });
+  if (file.size === 0) {
+    throw new StorageUploadError('The selected file is empty.');
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new StorageUploadError('Image exceeds the 15 MB upload limit.');
+  }
+  const hasImageMime = file.type.startsWith('image/');
+  const hasImageExt = /\.(jpe?g|png|webp|gif|avif)$/i.test(filenameHint ?? '');
+  if (!hasImageMime && !hasImageExt) {
+    throw new StorageUploadError('Please choose a valid image file (JPG, PNG, WEBP, or GIF).');
+  }
+
+  const { ext, mime } = inferImageExtAndMime(file, filenameHint);
+  const rawBase = (filenameHint ?? 'image')
+    .replace(/\.[^.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\-_]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'image';
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${rawBase}.${ext}`;
+
+  const tryUpload = async (bucket: string) =>
+    supabase!.storage.from(bucket).upload(path, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: mime,
+    });
+
+  let activeBucket = SUPABASE_BUCKET;
+  let { error } = await tryUpload(activeBucket);
+
+  // If custom bucket env var is invalid or missing, fall back once to standard 'catalog'
+  if (
+    error &&
+    activeBucket !== 'catalog' &&
+    /bucket (name invalid|not found)|no such bucket/i.test(error.message)
+  ) {
+    activeBucket = 'catalog';
+    const retry = await tryUpload(activeBucket);
+    error = retry.error;
+  }
 
   if (error) {
-    throw new Error(`Storage upload failed: ${error.message}`);
+    const bucketOrPolicy = isBucketOrPolicyErrorMessage(error.message);
+    if (bucketOrPolicy) {
+      throw new StorageUploadError(
+        `Supabase Storage bucket "${activeBucket}" rejected the upload (${error.message}). Ensure a public bucket named "catalog" exists with admin write policies enabled.`,
+        true
+      );
+    }
+    throw new StorageUploadError(`Storage upload failed: ${error.message}`, false);
   }
 
-  const { data } = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
+  const { data } = supabase.storage.from(activeBucket).getPublicUrl(path);
   return data.publicUrl;
 }
 
@@ -275,6 +372,10 @@ export async function fetchSupabaseCatalog(includeHidden = false): Promise<{
 
 export async function upsertSupabaseProduct(product: Product): Promise<void> {
   if (!supabase) throw new Error('Supabase is not configured.');
+  const cleanImages = Array.from(
+    new Set(product.images.map((u) => u.trim()).filter(Boolean))
+  );
+
   const payload = {
     id: product.id,
     slug: product.slug,
@@ -285,10 +386,23 @@ export async function upsertSupabaseProduct(product: Product): Promise<void> {
     display_order: product.displayOrder ?? 0,
   };
 
-  const { error } = await supabase.from('products').upsert(payload, { onConflict: 'id' });
+  let { error } = await supabase.from('products').upsert(payload, { onConflict: 'id' });
+  // If collection_id is not yet synced into Supabase collections table, warn or save unlinked
+  if (error && /foreign key|collection_id/i.test(error.message) && payload.collection_id) {
+    const retry = await supabase
+      .from('products')
+      .upsert({ ...payload, collection_id: null }, { onConflict: 'id' });
+    error = retry.error;
+  }
   if (error) throw new Error(`Failed to save product: ${error.message}`);
 
-  // Always sync product_images so removing the last image clears stale rows in Supabase
+  // Snapshot existing image rows before replacing so failed inserts can restore them
+  const { data: existingRows } = await supabase
+    .from('product_images')
+    .select('image_url, display_order')
+    .eq('product_id', product.id)
+    .order('display_order', { ascending: true });
+
   const { error: delImgErr } = await supabase
     .from('product_images')
     .delete()
@@ -297,14 +411,23 @@ export async function upsertSupabaseProduct(product: Product): Promise<void> {
     throw new Error(`Product saved, but clearing old images failed: ${delImgErr.message}`);
   }
 
-  if (product.images.length > 0) {
-    const imgRows = product.images.map((url, idx) => ({
+  if (cleanImages.length > 0) {
+    const imgRows = cleanImages.map((url, idx) => ({
       product_id: product.id,
       image_url: url,
       display_order: idx,
     }));
     const { error: imgErr } = await supabase.from('product_images').insert(imgRows);
     if (imgErr) {
+      if (existingRows && existingRows.length > 0) {
+        await supabase.from('product_images').insert(
+          existingRows.map((r, idx) => ({
+            product_id: product.id,
+            image_url: String(r.image_url),
+            display_order: typeof r.display_order === 'number' ? r.display_order : idx,
+          }))
+        );
+      }
       throw new Error(`Product saved, but images failed to sync: ${imgErr.message}`);
     }
   }

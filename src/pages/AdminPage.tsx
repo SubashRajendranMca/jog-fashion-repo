@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormE
 import {
   ArrowDown,
   ArrowLeft,
+  ArrowRight,
   ArrowUp,
   ChevronDown,
   Copy,
@@ -14,6 +15,7 @@ import {
   LayoutGrid,
   Layers,
   Layers2,
+  Loader2,
   LogOut,
   Mail,
   MapPin,
@@ -50,6 +52,8 @@ import {
   slugify,
 } from '../lib/storage';
 import {
+  SUPABASE_BUCKET,
+  StorageUploadError,
   addSupabaseEnquiryNote,
   deleteSupabaseEnquiry,
   fetchSupabaseEnquiries,
@@ -134,10 +138,13 @@ export function AdminPage() {
   const [newColourHex, setNewColourHex] = useState('#2b2b29');
   const [newProductImageUrl, setNewProductImageUrl] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [savingProduct, setSavingProduct] = useState(false);
 
   // Collections state
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [assignProductChoice, setAssignProductChoice] = useState('');
+  const [newCollectionCoverUrl, setNewCollectionCoverUrl] = useState('');
+  const [savingCollection, setSavingCollection] = useState(false);
 
   // Stores state
   const [editingStore, setEditingStore] = useState<StoreLocation | null>(null);
@@ -246,20 +253,57 @@ export function AdminPage() {
   const handleImageUpload = async (
     event: ChangeEvent<HTMLInputElement>,
     folder: 'products' | 'collections',
-    onLoaded: (url: string) => void
+    onLoaded: (urls: string[]) => void
   ) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(event.target.files ?? []);
+    if (files.length === 0) return;
     setUploadingImage(true);
+
+    const uploadedUrls: string[] = [];
+    let usedFallback = false;
+    let lastStorageError: string | null = null;
+
     try {
-      if (supabaseConnected && isAdminAuthorized) {
-        const publicUrl = await uploadCatalogImage(file, folder, file.name);
-        onLoaded(publicUrl);
-        showNotice(`Uploaded to Supabase storage (${folder}).`);
-      } else {
-        const dataUrl = await readImageAsDataUrl(file);
-        onLoaded(dataUrl);
-        showNotice('Image added to local preview.');
+      for (const file of files) {
+        if (supabaseConnected && isAdminAuthorized) {
+          try {
+            const publicUrl = await uploadCatalogImage(file, folder, file.name);
+            uploadedUrls.push(publicUrl);
+          } catch (err) {
+            if (err instanceof StorageUploadError && err.isBucketOrPolicyIssue) {
+              // Keep the admin unblocked by storing an optimized image directly while surfacing the bucket fix
+              const dataUrl = await readImageAsDataUrl(file, 960);
+              uploadedUrls.push(dataUrl);
+              usedFallback = true;
+              lastStorageError = err.message;
+            } else {
+              throw err;
+            }
+          }
+        } else {
+          const dataUrl = await readImageAsDataUrl(file, 1200);
+          uploadedUrls.push(dataUrl);
+        }
+      }
+
+      if (uploadedUrls.length > 0) {
+        onLoaded(uploadedUrls);
+        if (usedFallback) {
+          showNotice(
+            `Added ${uploadedUrls.length} optimized image${uploadedUrls.length === 1 ? '' : 's'} directly because Supabase Storage bucket "${SUPABASE_BUCKET}" is unavailable. Create a public "catalog" bucket in Supabase Storage for CDN hosting.`,
+            'error'
+          );
+        } else if (supabaseConnected && isAdminAuthorized) {
+          showNotice(
+            `Uploaded ${uploadedUrls.length} image${uploadedUrls.length === 1 ? '' : 's'} to Supabase Storage ("${SUPABASE_BUCKET}").`
+          );
+        } else {
+          showNotice(
+            `Added ${uploadedUrls.length} image${uploadedUrls.length === 1 ? '' : 's'} to local preview.`
+          );
+        }
+      } else if (lastStorageError) {
+        showNotice(lastStorageError, 'error');
       }
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Image upload failed.', 'error');
@@ -501,30 +545,85 @@ export function AdminPage() {
     });
   };
 
-  const submitProduct = (e: FormEvent) => {
+  const submitProduct = async (e: FormEvent) => {
     e.preventDefault();
     if (!editingProduct || !editingProduct.name.trim()) {
       showNotice('Product title is required.', 'error');
       return;
     }
+    const baseSlug = editingProduct.slug.trim() || slugify(editingProduct.name) || editingProduct.id;
+    let uniqueSlug = baseSlug;
+    let suffix = 2;
+    while (
+      state.products.some(
+        (p) => p.id !== editingProduct.id && p.slug.toLowerCase() === uniqueSlug.toLowerCase()
+      )
+    ) {
+      uniqueSlug = `${baseSlug}-${suffix}`;
+      suffix += 1;
+    }
     const matchedCol = state.collections.find((c) => c.name === editingProduct.category);
-    saveProduct({
+    setSavingProduct(true);
+    try {
+      const ok = await saveProduct({
+        ...editingProduct,
+        name: editingProduct.name.trim(),
+        slug: uniqueSlug,
+        collectionIds:
+          editingProduct.collectionIds.length > 0
+            ? editingProduct.collectionIds
+            : matchedCol
+              ? [matchedCol.id]
+              : [],
+        visibilityStatus: editingProduct.published ? 'active' : 'hidden',
+      });
+      if (ok) {
+        setEditingProduct(null);
+        setNewProductImageUrl('');
+        setNewColourName('');
+      }
+    } finally {
+      setSavingProduct(false);
+    }
+  };
+
+  const addProductImageUrl = () => {
+    if (!editingProduct) return;
+    const raw = newProductImageUrl.trim();
+    if (!raw) return;
+    const valid = /^(https?:\/\/|data:image\/)/i.test(raw);
+    if (!valid) {
+      showNotice('Please enter a valid HTTPS image URL.', 'error');
+      return;
+    }
+    if (editingProduct.images.includes(raw)) {
+      showNotice('That image URL is already added.', 'error');
+      return;
+    }
+    setEditingProduct({
       ...editingProduct,
-      slug: editingProduct.slug.trim() || slugify(editingProduct.name),
-      collectionIds:
-        editingProduct.collectionIds.length > 0
-          ? editingProduct.collectionIds
-          : matchedCol
-            ? [matchedCol.id]
-            : [],
-      visibilityStatus: editingProduct.published ? 'active' : 'hidden',
+      images: [...editingProduct.images, raw],
     });
-    setEditingProduct(null);
+    setNewProductImageUrl('');
+  };
+
+  const moveProductImage = (index: number, direction: 'left' | 'right') => {
+    if (!editingProduct) return;
+    const nextIdx = direction === 'left' ? index - 1 : index + 1;
+    if (nextIdx < 0 || nextIdx >= editingProduct.images.length) return;
+    const next = [...editingProduct.images];
+    [next[index], next[nextIdx]] = [next[nextIdx], next[index]];
+    setEditingProduct({ ...editingProduct, images: next });
   };
 
   const addProductColour = () => {
     if (!editingProduct || !newColourName.trim()) return;
-    const colour: ProductColour = { name: newColourName.trim(), hex: newColourHex };
+    const trimmed = newColourName.trim();
+    if (editingProduct.colours.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
+      showNotice(`Colour "${trimmed}" is already added.`, 'error');
+      return;
+    }
+    const colour: ProductColour = { name: trimmed, hex: newColourHex };
     setEditingProduct({
       ...editingProduct,
       colours: [...editingProduct.colours, colour],
@@ -532,18 +631,39 @@ export function AdminPage() {
     setNewColourName('');
   };
 
-  const submitCollection = (e: FormEvent) => {
+  const submitCollection = async (e: FormEvent) => {
     e.preventDefault();
     if (!editingCollection || !editingCollection.name.trim()) {
       showNotice('Collection name is required.', 'error');
       return;
     }
-    saveCollection({
-      ...editingCollection,
-      slug: editingCollection.slug.trim() || slugify(editingCollection.name),
-      displayOrder: editingCollection.displayOrder ?? editingCollection.sortOrder,
-    });
-    setEditingCollection(null);
+    const baseSlug =
+      editingCollection.slug.trim() || slugify(editingCollection.name) || editingCollection.id;
+    let uniqueSlug = baseSlug;
+    let suffix = 2;
+    while (
+      state.collections.some(
+        (c) => c.id !== editingCollection.id && c.slug.toLowerCase() === uniqueSlug.toLowerCase()
+      )
+    ) {
+      uniqueSlug = `${baseSlug}-${suffix}`;
+      suffix += 1;
+    }
+    setSavingCollection(true);
+    try {
+      const ok = await saveCollection({
+        ...editingCollection,
+        name: editingCollection.name.trim(),
+        slug: uniqueSlug,
+        displayOrder: editingCollection.displayOrder ?? editingCollection.sortOrder,
+      });
+      if (ok) {
+        setEditingCollection(null);
+        setNewCollectionCoverUrl('');
+      }
+    } finally {
+      setSavingCollection(false);
+    }
   };
 
   const submitStore = (e: FormEvent) => {
@@ -1207,13 +1327,31 @@ export function AdminPage() {
 
                   {/* Images */}
                   <div className="mt-6 border-t border-line pt-5">
-                    <p className="text-xs font-medium text-ink">
-                      Product Images {supabaseConnected ? '(uploads to catalog bucket)' : '(local preview)'}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-ink">
+                        Product Images{' '}
+                        <span className="font-normal text-ink-muted">
+                          {supabaseConnected
+                            ? `(uploads to "${SUPABASE_BUCKET}" bucket · first image is Cover)`
+                            : '(local preview · first image is Cover)'}
+                        </span>
+                      </p>
+                      <span className="text-[11px] text-ink-muted">
+                        JPG, PNG, WEBP, GIF · Multiple supported
+                      </span>
+                    </div>
                     <div className="mt-3 flex flex-wrap gap-3">
                       {editingProduct.images.map((img, i) => (
-                        <div key={`${img.slice(0, 24)}-${i}`} className="relative h-24 w-20 border border-line">
-                          <img src={img} alt="" className="h-full w-full object-cover object-top" />
+                        <div
+                          key={`${img.slice(0, 24)}-${i}`}
+                          className="group relative h-28 w-24 overflow-hidden border border-line bg-canvas"
+                        >
+                          <img src={img} alt={`Product image ${i + 1}`} className="h-full w-full object-cover object-top" />
+                          {i === 0 && (
+                            <span className="absolute top-1 left-1 bg-[#1a4331] px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.06em] uppercase text-white">
+                              Cover
+                            </span>
+                          )}
                           <button
                             type="button"
                             onClick={() =>
@@ -1222,25 +1360,57 @@ export function AdminPage() {
                                 images: editingProduct.images.filter((_, idx) => idx !== i),
                               })
                             }
-                            className="absolute top-1 right-1 bg-obsidian/80 p-0.5 text-white"
-                            aria-label="Remove image"
+                            className="absolute top-1 right-1 bg-obsidian/85 p-0.5 text-white hover:bg-[#7a3531]"
+                            aria-label={`Remove image ${i + 1}`}
                           >
                             <X className="h-3 w-3" />
                           </button>
+                          {editingProduct.images.length > 1 && (
+                            <div className="absolute right-0 bottom-0 left-0 flex justify-between bg-obsidian/75 px-1 py-0.5 text-white">
+                              <button
+                                type="button"
+                                disabled={i === 0}
+                                onClick={() => moveProductImage(i, 'left')}
+                                className="p-0.5 disabled:opacity-30"
+                                aria-label={`Move image ${i + 1} left`}
+                              >
+                                <ArrowLeft className="h-3 w-3" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={i === editingProduct.images.length - 1}
+                                onClick={() => moveProductImage(i, 'right')}
+                                className="p-0.5 disabled:opacity-30"
+                                aria-label={`Move image ${i + 1} right`}
+                              >
+                                <ArrowRight className="h-3 w-3" />
+                              </button>
+                            </div>
+                          )}
                         </div>
                       ))}
-                      <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center border border-dashed border-line text-[11px] text-ink-muted hover:border-ink hover:text-ink">
-                        <ImagePlus className="mb-1 h-4 w-4" />
+                      <label className={`flex h-28 w-24 cursor-pointer flex-col items-center justify-center border border-dashed text-[11px] transition-colors ${uploadingImage ? 'border-[#1a4331] bg-[#1a4331]/5 text-[#1a4331]' : 'border-line text-ink-muted hover:border-ink hover:text-ink'}`}>
+                        {uploadingImage ? (
+                          <Loader2 className="mb-1 h-4 w-4 animate-spin" />
+                        ) : (
+                          <ImagePlus className="mb-1 h-4 w-4" />
+                        )}
                         {uploadingImage ? 'Uploading...' : 'Upload'}
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/*"
+                          multiple
                           className="hidden"
                           disabled={uploadingImage}
                           onChange={(e) =>
-                            handleImageUpload(e, 'products', (url) =>
+                            void handleImageUpload(e, 'products', (urls) =>
                               setEditingProduct((curr) =>
-                                curr ? { ...curr, images: [...curr.images, url] } : curr
+                                curr
+                                  ? {
+                                      ...curr,
+                                      images: Array.from(new Set([...curr.images, ...urls])),
+                                    }
+                                  : curr
                               )
                             )
                           }
@@ -1252,19 +1422,18 @@ export function AdminPage() {
                         type="url"
                         value={newProductImageUrl}
                         onChange={(e) => setNewProductImageUrl(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addProductImageUrl();
+                          }
+                        }}
                         placeholder="Or paste HTTPS image URL..."
                         className="h-9 flex-1 border border-line bg-canvas/40 px-3 text-xs text-ink focus:border-ink focus:outline-none"
                       />
                       <button
                         type="button"
-                        onClick={() => {
-                          if (!newProductImageUrl.trim()) return;
-                          setEditingProduct({
-                            ...editingProduct,
-                            images: [...editingProduct.images, newProductImageUrl.trim()],
-                          });
-                          setNewProductImageUrl('');
-                        }}
+                        onClick={addProductImageUrl}
                         className="border border-ink px-4 text-xs font-medium text-ink hover:bg-surface"
                       >
                         Add URL
@@ -1316,13 +1485,19 @@ export function AdminPage() {
                           type="text"
                           value={newColourName}
                           onChange={(e) => setNewColourName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              addProductColour();
+                            }
+                          }}
                           placeholder="e.g. Ivory"
                           className="h-9 flex-1 border border-line bg-canvas/40 px-2.5 text-xs text-ink"
                         />
                         <button
                           type="button"
                           onClick={addProductColour}
-                          className="h-9 border border-ink px-3 text-xs font-medium text-ink"
+                          className="h-9 border border-ink px-3 text-xs font-medium text-ink hover:bg-surface"
                         >
                           Add
                         </button>
@@ -1388,9 +1563,11 @@ export function AdminPage() {
                     </button>
                     <button
                       type="submit"
-                      className="jog-btn-primary px-7 py-2.5 text-xs font-medium"
+                      disabled={savingProduct || uploadingImage}
+                      className="jog-btn-primary inline-flex items-center gap-2 px-7 py-2.5 text-xs font-medium disabled:opacity-55"
                     >
-                      Save Product
+                      {savingProduct && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      {savingProduct ? 'Saving...' : 'Save Product'}
                     </button>
                   </div>
                 </form>
@@ -1401,12 +1578,21 @@ export function AdminPage() {
                   <div key={product.id} className="flex flex-col border border-line bg-paper p-4">
                     <div className="flex gap-4">
                       <div className="w-20 shrink-0">
-                        <MediaFrame
-                          src={product.images[0]}
-                          alt={product.name}
-                          aspectClassName="aspect-[3/4]"
-                          imgClassName="object-top"
-                        />
+                        {product.images[0] ? (
+                          <MediaFrame
+                            src={product.images[0]}
+                            alt={product.name}
+                            aspectClassName="aspect-[3/4]"
+                            imgClassName="object-top"
+                          />
+                        ) : (
+                          <div className="flex aspect-[3/4] w-full flex-col items-center justify-center border border-dashed border-line bg-canvas/70 px-1 text-center text-ink-muted">
+                            <ImagePlus className="h-4 w-4 opacity-60" />
+                            <span className="mt-1 text-[9px] font-medium tracking-[0.06em] uppercase opacity-70">
+                              No photo
+                            </span>
+                          </div>
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
@@ -1565,34 +1751,103 @@ export function AdminPage() {
                         className="mt-1.5 w-full border border-line bg-canvas/40 p-3 text-sm text-ink focus:border-ink focus:outline-none"
                       />
                     </div>
-                    <div className="flex flex-wrap items-center gap-4">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 border border-ink px-4 py-2 text-xs font-medium text-ink hover:bg-surface">
-                        <ImagePlus className="h-3.5 w-3.5" />
-                        Upload Cover Image
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) =>
-                            handleImageUpload(e, 'collections', (url) =>
-                              setEditingCollection((curr) =>
-                                curr ? { ...curr, coverImage: url } : curr
+                    <div className="space-y-3 sm:col-span-2">
+                      <p className="text-xs font-medium text-ink">Cover Image</p>
+                      <div className="flex flex-wrap items-center gap-4">
+                        {editingCollection.coverImage ? (
+                          <div className="relative h-24 w-36 overflow-hidden border border-line bg-canvas">
+                            <img
+                              src={editingCollection.coverImage}
+                              alt={`${editingCollection.name || 'Collection'} cover`}
+                              className="h-full w-full object-cover object-top"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingCollection({ ...editingCollection, coverImage: undefined })
+                              }
+                              aria-label="Remove cover image"
+                              className="absolute top-1 right-1 bg-obsidian/85 p-0.5 text-white hover:bg-[#7a3531]"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex h-24 w-36 items-center justify-center border border-dashed border-line bg-canvas/60 text-[11px] text-ink-muted">
+                            No cover image
+                          </div>
+                        )}
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 border border-ink px-4 py-2 text-xs font-medium text-ink hover:bg-surface">
+                          {uploadingImage ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <ImagePlus className="h-3.5 w-3.5" />
+                          )}
+                          {uploadingImage ? 'Uploading...' : 'Upload Cover Image'}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/*"
+                            className="hidden"
+                            disabled={uploadingImage}
+                            onChange={(e) =>
+                              void handleImageUpload(e, 'collections', (urls) =>
+                                setEditingCollection((curr) =>
+                                  curr && urls[0] ? { ...curr, coverImage: urls[0] } : curr
+                                )
                               )
-                            )
-                          }
-                        />
-                      </label>
-                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                            }
+                          />
+                        </label>
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                          <input
+                            type="checkbox"
+                            checked={editingCollection.visible}
+                            onChange={(e) =>
+                              setEditingCollection({ ...editingCollection, visible: e.target.checked })
+                            }
+                            className="h-4 w-4 accent-ink"
+                          />
+                          Published Publicly
+                        </label>
+                      </div>
+                      <div className="flex max-w-lg gap-2">
                         <input
-                          type="checkbox"
-                          checked={editingCollection.visible}
-                          onChange={(e) =>
-                            setEditingCollection({ ...editingCollection, visible: e.target.checked })
-                          }
-                          className="h-4 w-4 accent-ink"
+                          type="url"
+                          value={newCollectionCoverUrl}
+                          onChange={(e) => setNewCollectionCoverUrl(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              const raw = newCollectionCoverUrl.trim();
+                              if (!raw) return;
+                              if (!/^(https?:\/\/|data:image\/)/i.test(raw)) {
+                                showNotice('Please enter a valid HTTPS image URL.', 'error');
+                                return;
+                              }
+                              setEditingCollection({ ...editingCollection, coverImage: raw });
+                              setNewCollectionCoverUrl('');
+                            }
+                          }}
+                          placeholder="Or paste HTTPS cover image URL..."
+                          className="h-9 flex-1 border border-line bg-canvas/40 px-3 text-xs text-ink focus:border-ink focus:outline-none"
                         />
-                        Published Publicly
-                      </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const raw = newCollectionCoverUrl.trim();
+                            if (!raw) return;
+                            if (!/^(https?:\/\/|data:image\/)/i.test(raw)) {
+                              showNotice('Please enter a valid HTTPS image URL.', 'error');
+                              return;
+                            }
+                            setEditingCollection({ ...editingCollection, coverImage: raw });
+                            setNewCollectionCoverUrl('');
+                          }}
+                          className="border border-ink px-4 text-xs font-medium text-ink hover:bg-surface"
+                        >
+                          Use URL
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -1658,8 +1913,13 @@ export function AdminPage() {
                     >
                       Cancel
                     </button>
-                    <button type="submit" className="jog-btn-primary px-7 py-2.5 text-xs font-medium">
-                      Save Collection
+                    <button
+                      type="submit"
+                      disabled={savingCollection || uploadingImage}
+                      className="jog-btn-primary inline-flex items-center gap-2 px-7 py-2.5 text-xs font-medium disabled:opacity-55"
+                    >
+                      {savingCollection && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      {savingCollection ? 'Saving...' : 'Save Collection'}
                     </button>
                   </div>
                 </form>
@@ -2034,6 +2294,51 @@ export function AdminPage() {
                         className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
                       />
                     </label>
+                    <label className="block text-xs text-ink">
+                      Locality
+                      <input
+                        type="text"
+                        value={editingStore.locality}
+                        onChange={(e) => setEditingStore({ ...editingStore, locality: e.target.value })}
+                        className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                      />
+                    </label>
+                    <label className="block text-xs text-ink">
+                      District
+                      <input
+                        type="text"
+                        value={editingStore.district}
+                        onChange={(e) => setEditingStore({ ...editingStore, district: e.target.value })}
+                        className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                      />
+                    </label>
+                    <label className="block text-xs text-ink">
+                      Phone (optional)
+                      <input
+                        type="text"
+                        value={editingStore.phone ?? ''}
+                        onChange={(e) => setEditingStore({ ...editingStore, phone: e.target.value || undefined })}
+                        className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                      />
+                    </label>
+                    <label className="block text-xs text-ink">
+                      Opening Hours (optional)
+                      <input
+                        type="text"
+                        value={editingStore.openingHours?.[0]?.hours ?? ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setEditingStore({
+                            ...editingStore,
+                            openingHours: val
+                              ? [{ days: editingStore.openingHours?.[0]?.days || 'Daily', hours: val }]
+                              : undefined,
+                          });
+                        }}
+                        placeholder="e.g. 10:00 AM – 9:00 PM"
+                        className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                      />
+                    </label>
                     <label className="block text-xs text-ink sm:col-span-2">
                       Full Address *
                       <input
@@ -2041,6 +2346,15 @@ export function AdminPage() {
                         required
                         value={editingStore.address}
                         onChange={(e) => setEditingStore({ ...editingStore, address: e.target.value })}
+                        className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
+                      />
+                    </label>
+                    <label className="block text-xs text-ink sm:col-span-2">
+                      Google Maps Link
+                      <input
+                        type="url"
+                        value={editingStore.mapsUrl}
+                        onChange={(e) => setEditingStore({ ...editingStore, mapsUrl: e.target.value })}
                         className="mt-1 h-10 w-full border border-line bg-canvas/40 px-3 text-sm"
                       />
                     </label>

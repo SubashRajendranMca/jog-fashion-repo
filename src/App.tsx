@@ -5,7 +5,10 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Toast } from './components/Toast';
 import { EnquiryModal } from './components/EnquiryModal';
-import { CustomerRegisterModal } from './components/CustomerRegisterModal';
+import {
+  CustomerRegisterModal,
+  type AuthPopupLocation,
+} from './components/CustomerRegisterModal';
 import { CinematicIntro, markIntroDone, shouldPlayIntro } from './components/CinematicIntro';
 import {
   CollectionTransition,
@@ -24,13 +27,35 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { AdminPage } from './pages/AdminPage';
 import { CustomerAuthPage } from './pages/CustomerAuthPage';
 
+const AUTH_POPUP_STORAGE_KEYS: Record<AuthPopupLocation, string> = {
+  about: 'jog_auth_popup_seen_about_v1',
+  enquiry: 'jog_auth_popup_seen_enquiry_v1',
+};
+
+function hasSeenAuthPopup(location: AuthPopupLocation): boolean {
+  try {
+    return window.sessionStorage.getItem(AUTH_POPUP_STORAGE_KEYS[location]) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markAuthPopupSeen(location: AuthPopupLocation): void {
+  try {
+    window.sessionStorage.setItem(AUTH_POPUP_STORAGE_KEYS[location], '1');
+  } catch {
+    // ignore storage failures
+  }
+}
+
 function AppRouter() {
   const { route, navigate, enquiryModalOpen, authUser } = useBrand();
   const [section, slug] = route.segments;
 
   const isAdmin = section === 'admin';
-  const isAccount = section === 'account';
   const isHome = section === undefined;
+  const authPopupLocation: AuthPopupLocation | null =
+    section === 'about' ? 'about' : section === 'contact' ? 'enquiry' : null;
 
   const [showIntro, setShowIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -41,7 +66,8 @@ function AppRouter() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
-  const [dismissedRouteKey, setDismissedRouteKey] = useState<string | null>(null);
+  const [activeAuthPopupLocation, setActiveAuthPopupLocation] =
+    useState<AuthPopupLocation>('about');
   const [collectionTransition, setCollectionTransition] =
     useState<CollectionTransitionState | null>(null);
   const transTimersRef = useRef<number[]>([]);
@@ -68,49 +94,62 @@ function AppRouter() {
     };
   }, []);
 
-  // Close the register popup immediately when navigating to a different module
+  // Close the auth popup cleanly when leaving the About / Enquiry pages
   useEffect(() => {
-    setRegisterModalOpen(false);
-    setDismissedRouteKey(null);
-  }, [route.pathname]);
+    if (!authPopupLocation) {
+      setRegisterModalOpen(false);
+    }
+  }, [authPopupLocation]);
 
-  // Open the customer register popup 5 seconds after opening each public module/route
+  // Strict two-location popup trigger: About (/about) and Enquiry (/contact) ONLY
   useEffect(() => {
     if (
+      !authPopupLocation ||
       isAdmin ||
-      isAccount ||
       authUser ||
       (showIntro && isHome) ||
       enquiryModalOpen ||
       mobileMenuOpen ||
       registerModalOpen ||
-      dismissedRouteKey === route.pathname
+      hasSeenAuthPopup(authPopupLocation)
     ) {
       return;
     }
 
     const timer = window.setTimeout(() => {
-      setRegisterModalOpen(true);
-    }, 5000);
+      if (!hasSeenAuthPopup(authPopupLocation)) {
+        setActiveAuthPopupLocation(authPopupLocation);
+        setRegisterModalOpen(true);
+      }
+    }, 450);
 
     return () => window.clearTimeout(timer);
   }, [
-    route.pathname,
+    authPopupLocation,
     isAdmin,
-    isAccount,
     isHome,
     authUser,
     showIntro,
     enquiryModalOpen,
     mobileMenuOpen,
     registerModalOpen,
-    dismissedRouteKey,
   ]);
 
   const handleCloseRegisterModal = useCallback(() => {
+    markAuthPopupSeen(activeAuthPopupLocation);
     setRegisterModalOpen(false);
-    setDismissedRouteKey(route.pathname);
-  }, [route.pathname]);
+  }, [activeAuthPopupLocation]);
+
+  const handleCompleteAuthPopup = useCallback(() => {
+    markAuthPopupSeen('about');
+    markAuthPopupSeen('enquiry');
+    setRegisterModalOpen(false);
+  }, []);
+
+  const handleRegisterPopupComplete = useCallback(() => {
+    markAuthPopupSeen('about');
+    markAuthPopupSeen('enquiry');
+  }, []);
 
   const handleIntroComplete = useCallback(() => {
     document.body.style.overflow = '';
@@ -232,7 +271,10 @@ function AppRouter() {
       {!isAdmin && (
         <CustomerRegisterModal
           open={registerModalOpen}
+          location={activeAuthPopupLocation}
           onClose={handleCloseRegisterModal}
+          onAuthComplete={handleCompleteAuthPopup}
+          onRegisterComplete={handleRegisterPopupComplete}
         />
       )}
       <Toast />

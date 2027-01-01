@@ -84,12 +84,12 @@ interface BrandContextValue {
   updateEnquiryStatus: (id: string, status: EnquiryStatus) => void;
   deleteEnquiry: (id: string) => void;
   // Product CRUD
-  saveProduct: (product: Product) => void;
-  deleteProduct: (id: string) => void;
+  saveProduct: (product: Product) => Promise<boolean>;
+  deleteProduct: (id: string) => Promise<boolean>;
   reorderProducts: (orderedIds: string[]) => void;
   // Collection CRUD
-  saveCollection: (collection: Collection) => void;
-  deleteCollection: (id: string) => void;
+  saveCollection: (collection: Collection) => Promise<boolean>;
+  deleteCollection: (id: string) => Promise<boolean>;
   reorderCollections: (orderedIds: string[]) => void;
   assignProductToCollection: (productId: string, collectionId: string) => void;
   removeProductFromCollection: (productId: string, collectionId: string) => void;
@@ -121,6 +121,9 @@ interface BrandContextValue {
     fullName?: string
   ) => Promise<{ ok: boolean; message?: string; error?: string }>;
   signInWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  requestPasswordReset: (
+    email: string
+  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
   enterLocalSandbox: () => void;
   logoutAdmin: () => Promise<void>;
   signOutCustomer: () => Promise<void>;
@@ -361,9 +364,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   );
 
   const saveProduct = useCallback(
-    (product: Product) => {
+    async (product: Product): Promise<boolean> => {
       const normalized: Product = {
         ...product,
+        images: Array.from(new Set(product.images.map((u) => u.trim()).filter(Boolean))),
         visibilityStatus: product.published ? 'active' : 'hidden',
       };
       const commitLocal = () =>
@@ -384,25 +388,26 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         });
 
       if (supabase && isAdminAuthorized) {
-        void upsertSupabaseProduct(normalized)
-          .then(() => {
-            commitLocal();
-            showNotice(`Saved "${normalized.name}".`);
-          })
-          .catch((err) => {
-            showNotice(err instanceof Error ? err.message : 'Supabase product sync failed.', 'error');
-          });
-        return;
+        try {
+          await upsertSupabaseProduct(normalized);
+          commitLocal();
+          showNotice(`Saved "${normalized.name}".`);
+          return true;
+        } catch (err) {
+          showNotice(err instanceof Error ? err.message : 'Supabase product sync failed.', 'error');
+          return false;
+        }
       }
 
       commitLocal();
       showNotice(`Saved "${normalized.name}".`);
+      return true;
     },
     [isAdminAuthorized, persist, showNotice]
   );
 
   const deleteProduct = useCallback(
-    (id: string) => {
+    async (id: string): Promise<boolean> => {
       const commitLocal = () =>
         persist((prev) => ({
           ...prev,
@@ -410,19 +415,20 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         }));
 
       if (supabase && isAdminAuthorized) {
-        void deleteSupabaseProduct(id)
-          .then(() => {
-            commitLocal();
-            showNotice('Product removed from catalogue.');
-          })
-          .catch((err) => {
-            showNotice(err instanceof Error ? err.message : 'Supabase delete failed.', 'error');
-          });
-        return;
+        try {
+          await deleteSupabaseProduct(id);
+          commitLocal();
+          showNotice('Product removed from catalogue.');
+          return true;
+        } catch (err) {
+          showNotice(err instanceof Error ? err.message : 'Supabase delete failed.', 'error');
+          return false;
+        }
       }
 
       commitLocal();
       showNotice('Product removed from catalogue.');
+      return true;
     },
     [isAdminAuthorized, persist, showNotice]
   );
@@ -460,7 +466,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   );
 
   const saveCollection = useCallback(
-    (collection: Collection) => {
+    async (collection: Collection): Promise<boolean> => {
       const normalized: Collection = {
         ...collection,
         displayOrder: collection.displayOrder ?? collection.sortOrder,
@@ -478,25 +484,26 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         });
 
       if (supabase && isAdminAuthorized) {
-        void upsertSupabaseCollection(normalized)
-          .then(() => {
-            commitLocal();
-            showNotice(`Saved collection "${normalized.name}".`);
-          })
-          .catch((err) => {
-            showNotice(err instanceof Error ? err.message : 'Supabase collection sync failed.', 'error');
-          });
-        return;
+        try {
+          await upsertSupabaseCollection(normalized);
+          commitLocal();
+          showNotice(`Saved collection "${normalized.name}".`);
+          return true;
+        } catch (err) {
+          showNotice(err instanceof Error ? err.message : 'Supabase collection sync failed.', 'error');
+          return false;
+        }
       }
 
       commitLocal();
       showNotice(`Saved collection "${normalized.name}".`);
+      return true;
     },
     [isAdminAuthorized, persist, showNotice]
   );
 
   const deleteCollection = useCallback(
-    (id: string) => {
+    async (id: string): Promise<boolean> => {
       const commitLocal = () =>
         persist((prev) => ({
           ...prev,
@@ -504,19 +511,20 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         }));
 
       if (supabase && isAdminAuthorized) {
-        void deleteSupabaseCollection(id)
-          .then(() => {
-            commitLocal();
-            showNotice('Collection removed.');
-          })
-          .catch((err) => {
-            showNotice(err instanceof Error ? err.message : 'Supabase delete failed.', 'error');
-          });
-        return;
+        try {
+          await deleteSupabaseCollection(id);
+          commitLocal();
+          showNotice('Collection removed.');
+          return true;
+        } catch (err) {
+          showNotice(err instanceof Error ? err.message : 'Supabase delete failed.', 'error');
+          return false;
+        }
       }
 
       commitLocal();
       showNotice('Collection removed.');
+      return true;
     },
     [isAdminAuthorized, persist, showNotice]
   );
@@ -775,6 +783,29 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }, []);
 
+  const requestPasswordReset = useCallback(async (email: string) => {
+    if (!supabase) {
+      return {
+        ok: false,
+        error: 'Password reset requires Supabase Auth (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY).',
+      };
+    }
+    const trimmed = email.trim();
+    if (!trimmed) {
+      return { ok: false, error: 'Please enter your email address.' };
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(trimmed, {
+      redirectTo: `${window.location.origin}${window.location.pathname}#/account`,
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return {
+      ok: true,
+      message: 'If an account exists for this email, a password reset link has been sent.',
+    };
+  }, []);
+
   const enterLocalSandbox = useCallback(() => {
     if (isSupabaseConfigured) return;
     setIsLocalSandbox(true);
@@ -849,6 +880,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       signInWithEmail,
       registerWithEmail,
       signInWithGoogle,
+      requestPasswordReset,
       enterLocalSandbox,
       logoutAdmin,
       signOutCustomer,
@@ -894,6 +926,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       signInWithEmail,
       registerWithEmail,
       signInWithGoogle,
+      requestPasswordReset,
       enterLocalSandbox,
       logoutAdmin,
       signOutCustomer,
